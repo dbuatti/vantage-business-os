@@ -7,6 +7,7 @@ import CategoryBreakdown from './CategoryBreakdown';
 import MerchantAnalysis from './MerchantAnalysis';
 import SpendingHeatmap from './SpendingHeatmap';
 import TransactionStats from './TransactionStats';
+import WeeklyBreakdown from './WeeklyBreakdown';
 import { Transaction } from '@/types/finance';
 
 interface TransactionAnalyticsTabProps {
@@ -20,6 +21,7 @@ const TransactionAnalyticsTab = ({ transactions, categoryGroups }: TransactionAn
       <Tabs defaultValue="charts" className="space-y-4">
         <TabsList className="h-9 p-1 bg-muted/30 rounded-lg">
           <TabsTrigger value="charts" className="text-xs rounded-md">Visual Trends</TabsTrigger>
+          <TabsTrigger value="weeks" className="text-xs rounded-md">Weeks</TabsTrigger>
           <TabsTrigger value="categories" className="text-xs rounded-md">Categories</TabsTrigger>
           <TabsTrigger value="merchants" className="text-xs rounded-md">Merchants</TabsTrigger>
           <TabsTrigger value="heatmap" className="text-xs rounded-md">Heatmap</TabsTrigger>
@@ -28,6 +30,9 @@ const TransactionAnalyticsTab = ({ transactions, categoryGroups }: TransactionAn
 
         <TabsContent value="charts" className="space-y-4">
           <TransactionCharts transactions={transactions} categoryGroups={categoryGroups} />
+        </TabsContent>
+        <TabsContent value="weeks" className="space-y-4">
+          <WeeklyBreakdown transactions={transactions} />
         </TabsContent>
         <TabsContent value="categories" className="space-y-4">
           <CategoryBreakdown transactions={transactions} categoryGroups={categoryGroups} />
