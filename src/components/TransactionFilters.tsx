@@ -16,19 +16,9 @@ import {
 import { Calendar as CalendarIcon, X, Filter } from 'lucide-react';
 import { format, subDays, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { cn } from '@/lib/utils';
+import type { TransactionFilters } from '@/utils/transactionFilters';
 
-export interface TransactionFilters {
-  search: string;
-  category: string;
-  type: 'all' | 'income' | 'expense';
-  work: 'all' | 'work' | 'personal';
-  dateRange: {
-    from: Date | undefined;
-    to: Date | undefined;
-  };
-  minAmount: string;
-  maxAmount: string;
-}
+export type { TransactionFilters };
 
 interface TransactionFiltersProps {
   filters: TransactionFilters;

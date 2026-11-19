@@ -50,10 +50,12 @@ import {
 } from 'lucide-react';
 import { showError, showSuccess } from '@/utils/toast';
 import { fetchAllPaginated, stripInternalFields } from '@/utils/supabase';
+import { applyTransactionFilters, TransactionFilters } from '@/utils/transactionFilters';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { formatCurrency, formatDate, downloadCSV } from '@/utils/format';
+import { formatCurrency, formatDate } from '@/utils/format';
 import TransactionImporter from '@/components/TransactionImporter';
+import TransactionExportDialog from '@/components/TransactionExportDialog';
 import TransactionBottomBar from '@/components/TransactionBottomBar';
 import CategoryGroupManager from '@/components/CategoryGroupManager';
 import MonthlyGroupReport from '@/components/MonthlyGroupReport';
@@ -61,7 +63,7 @@ import WorkWizard from '@/components/WorkWizard';
 import ManualTransactionDialog from '@/components/ManualTransactionDialog';
 import TransactionTable from '@/components/TransactionTable';
 import BulkActionsBar from '@/components/BulkActionsBar';
-import TransactionFiltersComponent, { TransactionFilters } from '@/components/TransactionFilters';
+import TransactionFiltersComponent from '@/components/TransactionFilters';
 import TransactionAnalyticsTab from '@/components/TransactionAnalyticsTab';
 import TransactionPlanningTab from '@/components/TransactionPlanningTab';
 import UndoToast from '@/components/UndoToast';
@@ -120,6 +122,7 @@ const Transactions = () => {
   });
 
   const [showBulkDelete, setShowBulkDelete] = useState(false);
+  const [showExport, setShowExport] = useState(false);
 
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
@@ -380,30 +383,18 @@ const Transactions = () => {
   };
 
   const filteredTransactions = useMemo(() => {
-    return transactions.filter(t => {
-      const matchesSearch = !filters.search ||
-        t.description?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        t.category_1?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        t.account_label?.toLowerCase().includes(filters.search.toLowerCase()) ||
-        t.notes?.toLowerCase().includes(filters.search.toLowerCase());
-      const matchesCategory = filters.category === 'All' || t.category_1 === filters.category;
-      const matchesType = filters.type === 'all' || (filters.type === 'income' && t.amount > 0) || (filters.type === 'expense' && t.amount < 0);
-      const matchesWork = filters.work === 'all' || (filters.work === 'work' && t.is_work) || (filters.work === 'personal' && !t.is_work);
-      const matchesDateRange = (!filters.dateRange.from || new Date(t.transaction_date) >= filters.dateRange.from) && (!filters.dateRange.to || new Date(t.transaction_date) <= filters.dateRange.to);
-      const matchesMinAmount = !filters.minAmount || Math.abs(t.amount) >= parseFloat(filters.minAmount);
-      const matchesMaxAmount = !filters.maxAmount || Math.abs(t.amount) <= parseFloat(filters.maxAmount);
-
-      return matchesSearch && matchesCategory && matchesType && matchesWork && matchesDateRange && matchesMinAmount && matchesMaxAmount;
-    }).sort((a, b) => {
-      let comparison = 0;
-      switch (sortField) {
-        case 'date': comparison = new Date(a.transaction_date).getTime() - new Date(b.transaction_date).getTime(); break;
-        case 'amount': comparison = Math.abs(a.amount) - Math.abs(b.amount); break;
-        case 'description': comparison = a.description.localeCompare(b.description); break;
-        case 'category': comparison = a.category_1.localeCompare(b.category_1); break;
-      }
-      return sortOrder === 'asc' ? comparison : -comparison;
-    });
+    return transactions
+      .filter(t => applyTransactionFilters(t, filters))
+      .sort((a, b) => {
+        let comparison = 0;
+        switch (sortField) {
+          case 'date': comparison = new Date(a.transaction_date).getTime() - new Date(b.transaction_date).getTime(); break;
+          case 'amount': comparison = Math.abs(a.amount) - Math.abs(b.amount); break;
+          case 'description': comparison = a.description.localeCompare(b.description); break;
+          case 'category': comparison = a.category_1.localeCompare(b.category_1); break;
+        }
+        return sortOrder === 'asc' ? comparison : -comparison;
+      });
   }, [transactions, filters, sortField, sortOrder]);
 
   const analyticsTransactions = useMemo(() => {
@@ -444,17 +435,6 @@ const Transactions = () => {
   const handleSort = (field: 'date' | 'amount' | 'description' | 'category') => {
     if (sortField === field) setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
     else { setSortField(field); setSortOrder('desc'); }
-  };
-
-  const exportToCSV = () => {
-    if (filteredTransactions.length === 0) return;
-    const headers = ['Date', 'Description', 'Category', 'Subcategory', 'Account', 'Amount', 'Work', 'Notes'];
-    const rows = filteredTransactions.map(t => [
-      format(new Date(t.transaction_date), 'yyyy-MM-dd'), t.description, t.category_1, t.category_2,
-      t.account_label, t.amount.toString(), t.is_work ? 'Yes' : 'No', t.notes || ''
-    ]);
-    downloadCSV(headers, rows, `transactions-${format(new Date(), 'yyyy-MM-dd')}.csv`);
-    showSuccess(`Exported ${filteredTransactions.length} transactions`);
   };
 
   useEffect(() => { setCurrentPage(1); setSelectedIds(new Set()); }, [filters, selectedYear, itemsPerPage]);
@@ -503,7 +483,7 @@ const Transactions = () => {
               <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={exportToCSV} className="rounded-xl gap-2" disabled={filteredTransactions.length === 0}>
+            <Button variant="outline" size="sm" onClick={() => setShowExport(true)} className="rounded-xl gap-2">
               <Download className="w-4 h-4" /><span className="hidden sm:inline">Export</span>
             </Button>
           </div>
@@ -718,6 +698,13 @@ const Transactions = () => {
           onSuccess={fetchTransactions}
           categories={categories}
           subcategories={subcategories}
+        />
+
+        <TransactionExportDialog
+          open={showExport}
+          onOpenChange={setShowExport}
+          selectedYear={selectedYear}
+          filters={filters}
         />
 
         <Dialog open={showBulkCategorize} onOpenChange={setShowBulkCategorize}>
