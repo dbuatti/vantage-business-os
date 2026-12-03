@@ -195,7 +195,7 @@ const AmIOkayPanel = () => {
         from += 1000;
       }
       const [eRes, emRes] = await Promise.all([
-        supabase.from('finance_entries').select('date, account, amount, credit_was').order('date', { ascending: false }),
+        supabase.from('finance_entries').select('id, date, account, amount, credit_was').order('date', { ascending: false }),
         supabase.from('earmarks').select('*').order('created_at', { ascending: true }),
       ]);
       setTransactions(allTxns);
@@ -449,6 +449,18 @@ const AmIOkayPanel = () => {
     return 'bg-danger-bg border-danger-border';
   };
 
+  const recentSnapshots = useMemo(() => {
+    const byDate = new Map<string, Record<string, unknown>[]>();
+    for (const e of entries) {
+      const d = String(e.date);
+      if (!byDate.has(d)) byDate.set(d, []);
+      byDate.get(d)!.push(e);
+    }
+    return Array.from(byDate.entries())
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .slice(0, 8);
+  }, [entries]);
+
   const hasSnapshot = !!computed?.latestSnapshotDate;
   const noData = !hasSnapshot;
 
@@ -592,6 +604,22 @@ const AmIOkayPanel = () => {
                     </Select>
                     <Button size="sm" className="h-8" onClick={handleAddAccount}>Add</Button>
                   </div>
+                </div>
+              )}
+              {/* Recent snapshots */}
+              {recentSnapshots.length > 0 && (
+                <div className="pt-2 space-y-1 border-t">
+                  <p className="text-xs font-bold text-muted-foreground">Last {recentSnapshots.length} snapshots</p>
+                  {recentSnapshots.map(([d, rows]) => (
+                    <div key={d} className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold text-muted-foreground">{format(parseISO(d), 'MMM d, yyyy')}</span>
+                      {rows.map(r => (
+                        <span key={String(r.id)} className="px-1.5 py-0.5 rounded bg-muted/50">
+                          {String(r.account)}: {formatCurrency(Number(r.amount) || 0)}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
