@@ -256,6 +256,19 @@ const Transactions = () => {
     }
   };
 
+  const handleToggleBurnExclusion = async (id: string, value: boolean) => {
+    try {
+      const { error } = await supabase
+        .from('finance_transactions')
+        .update({ exclude_from_burn: value })
+        .eq('id', id);
+      if (error) throw error;
+      setTransactions(prev => prev.map(t => t.id === id ? { ...t, exclude_from_burn: value } : t));
+    } catch (error: unknown) {
+      showError(error instanceof Error ? error.message : 'Failed to update burn exclusion');
+    }
+  };
+
   const handleBulkCategorize = async () => {
     if (selectedIds.size === 0 || !bulkCategory) return;
     try {
@@ -613,6 +626,7 @@ const Transactions = () => {
                       sortField={sortField}
                       sortOrder={sortOrder}
                       onSort={handleSort}
+                      onToggleBurnExclusion={handleToggleBurnExclusion}
                     />
 
                     {filteredTransactions.length > 0 && (

@@ -11,7 +11,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Moon, Sun, LogOut } from "lucide-react";
+import { Moon, Sun, LogOut, ShieldCheck } from "lucide-react";
 import { navGroups } from "@/lib/nav-config";
 import { supabase } from "@/lib/supabase";
 
@@ -24,12 +24,19 @@ const CommandPalette = () => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setOpen((open) => !open);
+        return;
+      }
+      // Option+R jumps to "Am I okay?" panel on the dashboard
+      if (e.key === "r" && e.altKey && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        navigate("/");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     };
 
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
-  }, []);
+  }, [navigate]);
 
   const runCommand = (command: () => void) => {
     setOpen(false);
@@ -50,6 +57,13 @@ const CommandPalette = () => {
               </CommandItem>
             ))
           )}
+          <CommandItem onSelect={() => runCommand(() => { navigate("/"); window.scrollTo({ top: 0, behavior: "smooth" }); })}>
+            <ShieldCheck className="mr-2 h-4 w-4" />
+            <span>Am I okay?</span>
+            <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+              ⌥R
+            </kbd>
+          </CommandItem>
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Actions">

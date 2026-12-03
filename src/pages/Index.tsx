@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import CashFlowForecast from '@/components/CashFlowForecast';
+import AmIOkayPanel from '@/components/AmIOkayPanel';
 import AnimatedNumber from '@/components/AnimatedNumber';
 import SmartAlerts from '@/components/SmartAlerts';
 import PageLoading from '@/components/PageLoading';
@@ -213,10 +214,21 @@ const Index = () => {
 
   const greeting = getGreeting();
 
-  if (loading) return <PageLoading label="Loading Command Center" />;
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+        {/* Am I okay? — first thing on the landing route, renders from cache instantly */}
+        <AmIOkayPanel />
+        <PageLoading label="Loading Command Center" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+      {/* Am I okay? — first thing on the landing route */}
+      <AmIOkayPanel />
+
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 animate-fade-in">
         <div className="space-y-2">
           <div className="flex items-center gap-2">

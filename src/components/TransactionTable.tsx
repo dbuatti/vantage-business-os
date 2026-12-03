@@ -36,6 +36,7 @@ interface TransactionTableProps {
   sortField: string;
   sortOrder: 'asc' | 'desc';
   onSort: (field: string) => void;
+  onToggleBurnExclusion?: (id: string, value: boolean) => void;
 }
 
 const TransactionTable = ({
@@ -50,7 +51,8 @@ const TransactionTable = ({
   onToggleExpand,
   sortField,
   sortOrder,
-  onSort
+  onSort,
+  onToggleBurnExclusion
 }: TransactionTableProps) => {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
@@ -90,6 +92,9 @@ const TransactionTable = ({
               <TableHead className="text-xs font-semibold text-muted-foreground text-right cursor-pointer hover:text-primary transition-colors" onClick={() => onSort('amount')}>
                 <div className="flex items-center justify-end gap-1">Amount {sortField === 'amount' && <ArrowUpDown className="w-3 h-3" />}</div>
               </TableHead>
+              {onToggleBurnExclusion && (
+                <TableHead className="w-12 text-xs font-semibold text-muted-foreground text-center">Burn</TableHead>
+              )}
               <TableHead className="w-20"></TableHead>
             </TableRow>
           </TableHeader>
@@ -144,6 +149,17 @@ const TransactionTable = ({
                   <TableCell className={cn("text-right font-bold tabular-nums", t.amount > 0 ? "text-profit" : t.amount < 0 ? "text-danger" : "")}>
                     {formatCurrency(t.amount)}
                   </TableCell>
+                  {onToggleBurnExclusion && (
+                    <TableCell onClick={(e) => e.stopPropagation()} className="text-center">
+                      {t.amount < 0 && (
+                        <Checkbox
+                          checked={!!t.exclude_from_burn}
+                          onCheckedChange={(v) => onToggleBurnExclusion(t.id!, !!v)}
+                          title="Exclude from burn rate"
+                        />
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-primary/10 hover:text-primary" onClick={() => onEdit(t)}>
@@ -157,7 +173,7 @@ const TransactionTable = ({
                 </TableRow>
                 {expandedId === t.id && (
                   <TableRow className="bg-muted/20 hover:bg-muted/20">
-                    <TableCell colSpan={7} className="p-0">
+                    <TableCell colSpan={onToggleBurnExclusion ? 8 : 7} className="p-0">
                       <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-8 animate-fade-in border-b">
                         <div className="space-y-4">
                           <div className="space-y-1">

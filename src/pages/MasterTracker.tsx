@@ -86,10 +86,15 @@ const MasterTracker = () => {
   const [loading, setLoading] = useState(true);
   const [showBudgetDialog, setShowBudgetDialog] = useState(false);
   const [trackerView, setTrackerView] = useState<TrackerView>(() => {
-    const saved = window.localStorage.getItem('master-tracker-view');
+    let saved = window.localStorage.getItem('master-tracker-view');
+    // One-time migration: a saved 'weekly' preference is moved to 'monthly'.
+    if (saved === 'weekly' && !window.localStorage.getItem('master-tracker-view-migrated-to-monthly')) {
+      saved = 'monthly';
+      try { window.localStorage.setItem('master-tracker-view', 'monthly'); } catch { /* ignore */ }
+    }
     return saved === 'daily' || saved === 'weekly' || saved === 'monthly' || saved === 'yearly'
-      ? saved
-      : 'yearly';
+      ? (saved as TrackerView)
+      : 'monthly';
   });
   const [selectedMonth, setSelectedMonth] = useState<Date>(() => {
     const saved = window.localStorage.getItem('master-tracker-month');
@@ -107,6 +112,10 @@ const MasterTracker = () => {
 
   useEffect(() => {
     window.localStorage.setItem('master-tracker-view', trackerView);
+    // Mark the one-time weekly -> monthly migration as done once monthly is active.
+    if (trackerView === 'monthly') {
+      try { window.localStorage.setItem('master-tracker-view-migrated-to-monthly', '1'); } catch { /* ignore */ }
+    }
   }, [trackerView]);
 
   useEffect(() => {

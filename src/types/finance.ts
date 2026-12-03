@@ -28,6 +28,7 @@ export interface Transaction {
   category_2: string;
   is_work: boolean;
   is_reviewed?: boolean; // Added to track if user has confirmed the status
+  exclude_from_burn?: boolean; // One-off: excluded from burn-rate calculation
   amount: number;
   notes: string;
   mmm_yyyy: string;
