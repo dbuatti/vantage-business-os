@@ -178,14 +178,27 @@ const AmIOkayPanel = () => {
     setRefreshing(true);
     try {
       const since = format(subDays(new Date(), 365), 'yyyy-MM-dd');
-      const [tRes, eRes, emRes] = await Promise.all([
-        supabase.from('finance_transactions')
+      // Paginate: PostgREST caps at 1000 rows per request.
+      const allTxns: Record<string, unknown>[] = [];
+      let from = 0;
+      while (true) {
+        const { data: page, error: tErr } = await supabase
+          .from('finance_transactions')
           .select('transaction_date, amount, category_1, description, exclude_from_burn')
-          .gte('transaction_date', since),
+          .gte('transaction_date', since)
+          .order('transaction_date', { ascending: false })
+          .range(from, from + 999);
+        if (tErr) throw tErr;
+        if (!page || page.length === 0) break;
+        allTxns.push(...(page as Record<string, unknown>[]));
+        if (page.length < 1000) break;
+        from += 1000;
+      }
+      const [eRes, emRes] = await Promise.all([
         supabase.from('finance_entries').select('date, account, amount, credit_was').order('date', { ascending: false }),
         supabase.from('earmarks').select('*').order('created_at', { ascending: true }),
       ]);
-      setTransactions((tRes.data as Record<string, unknown>[]) || []);
+      setTransactions(allTxns);
       setEntries((eRes.data as Record<string, unknown>[]) || []);
       setEarmarks((emRes.data as unknown as Earmark[]) || []);
     } catch (err) {
