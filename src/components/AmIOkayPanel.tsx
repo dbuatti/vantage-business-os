@@ -64,6 +64,14 @@ const INCOME_CATEGORIES = new Set([
 
 const EXCLUDED_BURN_CATEGORIES = new Set(['Travel', 'Holiday']);
 
+// Rent leaves as a transfer to the user's own account (category "Account"),
+// which is otherwise excluded from burn. Treat these specific transfers as
+// real expenses so the largest fixed cost is not silently dropped.
+function isRentTransfer(t: Record<string, unknown>): boolean {
+  const d = String(t.description || '').toLowerCase();
+  return d.includes('633123 196914') || d.includes('daniele.ezio@up.me') || d.includes('rent');
+}
+
 const BURN_WINDOW_KEY = 'am-i-okay-burn-window';
 const BURN_METHOD_KEY = 'am-i-okay-burn-method';
 const ACCOUNTS_KEY = 'am-i-okay-accounts';
@@ -168,9 +176,8 @@ const AmIOkayPanel = () => {
       const since = format(subDays(new Date(), 365), 'yyyy-MM-dd');
       const [tRes, eRes, emRes] = await Promise.all([
         supabase.from('finance_transactions')
-          .select('transaction_date, amount, category_1, exclude_from_burn')
-          .gte('transaction_date', since)
-          .neq('category_1', 'Account'),
+          .select('transaction_date, amount, category_1, description, exclude_from_burn')
+          .gte('transaction_date', since),
         supabase.from('finance_entries').select('date, account, amount, credit_was').order('date', { ascending: false }),
         supabase.from('earmarks').select('*').order('created_at', { ascending: true }),
       ]);
@@ -251,6 +258,8 @@ const AmIOkayPanel = () => {
       const amt = Number(t.amount) || 0;
       if (amt >= 0) return;
       const cat = String(t.category_1 || '');
+      // Rent transfers are categorised "Account"; include them as real spend.
+      if (cat === 'Account' && !isRentTransfer(t)) return;
       if (EXCLUDED_BURN_CATEGORIES.has(cat)) return;
       if (t.exclude_from_burn) { burnExcludedCount++; return; }
       const wk = weekKey(d);
@@ -287,6 +296,7 @@ const AmIOkayPanel = () => {
       if (amt > 0 && INCOME_CATEGORIES.has(cat)) {
         incomeMap.set(wk, (incomeMap.get(wk) || 0) + amt);
       } else if (amt < 0) {
+        if (cat === 'Account' && !isRentTransfer(t)) return;
         if (EXCLUDED_BURN_CATEGORIES.has(cat)) return;
         if (t.exclude_from_burn) return;
         burnMap2.set(wk, (burnMap2.get(wk) || 0) + Math.abs(amt));
@@ -453,19 +463,19 @@ const AmIOkayPanel = () => {
                 <p className="text-sm text-muted-foreground">Add your account balances to see runway.</p>
               </div>
             ) : (
-              <div className={cn('transition-opacity', computed?.stale && 'opacity-50')}>
-                <p className={cn('text-5xl sm:text-7xl font-black tracking-tighter', runwayColor(computed!.runway))}>
+              <div className={cn('transition-opacity', computed?.stale && 'opacity-30 grayscale')}>
+                <p className={cn('text-5xl sm:text-7xl font-black tracking-tighter', computed?.stale ? 'text-muted-foreground' : runwayColor(computed!.runway))}>
                   {isFinite(computed!.runway) ? `${computed!.runway.toFixed(1)} WEEKS` : '∞ WEEKS'}
                 </p>
-                {coveredUntil && (
+                {coveredUntil && !computed?.stale && (
                   <p className="text-sm sm:text-base font-semibold text-muted-foreground mt-1">
                     You're covered until {coveredUntil}
                   </p>
                 )}
                 {computed!.stale && (
-                  <div className="flex items-center gap-2 mt-2 text-warning">
-                    <AlertTriangle className="w-4 h-4" />
-                    <span className="text-xs font-bold">Balances {computed!.snapshotAgeDays} days old — enter fresh figures</span>
+                  <div className="flex items-center gap-2 mt-3 text-warning">
+                    <AlertTriangle className="w-5 h-5" />
+                    <span className="text-sm font-bold">Balances {computed!.snapshotAgeDays} days old — enter fresh figures before trusting this number</span>
                   </div>
                 )}
               </div>
