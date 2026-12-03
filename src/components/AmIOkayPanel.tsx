@@ -69,6 +69,10 @@ const EXCLUDED_BURN_CATEGORIES = new Set(['Travel', 'Holiday']);
 // real expenses so the largest fixed cost is not silently dropped.
 function isRentTransfer(t: Record<string, unknown>): boolean {
   const d = String(t.description || '').toLowerCase();
+  const amt = Math.abs(Number(t.amount) || 0);
+  // Only small, recurring transfers to the user's own rent/payment accounts.
+  // Large self-transfers (savings movements) must stay excluded.
+  if (amt > 500) return false;
   return d.includes('633123 196914') || d.includes('daniele.ezio@up.me') || d.includes('rent');
 }
 
