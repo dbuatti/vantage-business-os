@@ -165,6 +165,7 @@ const AmIOkayPanel = () => {
 
   // account manager
   const [showAccountMgr, setShowAccountMgr] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [newAccountName, setNewAccountName] = useState('');
   const [newAccountType, setNewAccountType] = useState<'asset' | 'liability'>('asset');
 
@@ -576,6 +577,7 @@ const AmIOkayPanel = () => {
                   </div>
                 ))}
               </div>
+              <p className="text-[11px] text-muted-foreground italic">This is the only step that matters. Two minutes, same slot, after the transfers.</p>
               <div className="flex gap-2">
                 <Button size="sm" onClick={handleSaveBalances} disabled={savingBalances}>
                   {savingBalances ? 'Saving…' : 'Save snapshot'}
@@ -731,6 +733,29 @@ const AmIOkayPanel = () => {
             <p className="text-[10px] text-muted-foreground">Burn (4wk)</p>
             <p className="text-sm font-bold text-danger">{computed?.currentBurn !== null && computed?.currentBurn !== undefined ? formatCurrency(computed.currentBurn) : '—'}</p>
           </div>
+        </div>
+
+        {/* How to keep this accurate */}
+        <div className="pt-2 border-t">
+          <button
+            type="button"
+            onClick={() => setShowHelp(v => !v)}
+            className="flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground"
+          >
+            {showHelp ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            How to keep this accurate
+          </button>
+          {showHelp && (
+            <div className="mt-2 space-y-2 text-xs text-muted-foreground leading-relaxed">
+              <p><span className="font-semibold text-foreground">Weekly (Thursday, 2 min) — the one that matters.</span> Enter the five balances. Runway is only as good as the last snapshot, and this is what the panel exists for. Fold it into the money review you already do.</p>
+              <p><span className="font-semibold text-foreground">Monthly (5 min).</span> Export your ING CSV and drop it on the Ledger import zone. Dedup is automatic, so overlapping date ranges are fine. Do it when you send the monthly exports.</p>
+              <p className="text-[11px] italic">Note: with monthly imports the right edge of the income/burn chart lags about four weeks. Import fortnightly if that bothers you. Runway is unaffected either way.</p>
+              <p><span className="font-semibold text-foreground">When an earmark gets paid — press Retire the same day.</span> Kriya (1 Jan), Bhutan (Mar), tax (May). If you don't, the money leaves your balance and stays deducted as an earmark, so runway reads lower than it is. There's a "Retire" button next to each earmark.</p>
+              <p><span className="font-semibold text-foreground">Quarterly.</span> Glance at whether a new income category has appeared that isn't in the included set. IT and Arranging were added this year; a new stream is silently missed by the income chart until you add it.</p>
+              <p><span className="font-semibold text-foreground">After each deploy.</span> If you see "Failed to fetch dynamically imported module", hard-refresh (Cmd+Shift+R). That's the browser holding the old build's asset list — not a bug.</p>
+              <p className="font-semibold text-foreground">The honest version: only the weekly balance entry is load-bearing. If you do nothing but type five numbers every Thursday, the panel stays true. Everything else degrades gracefully.</p>
+            </div>
+          )}
         </div>
 
         {loading && !computed && (
