@@ -11,6 +11,7 @@ import { format, startOfMonth, subDays } from 'date-fns';
 import { PlusCircle, Copy, Keyboard, Sparkles, Calendar as CalendarIcon, DollarSign } from 'lucide-react';
 import { showSuccess } from '@/utils/toast';
 import { cn } from '@/lib/utils';
+import { useSettings } from '@/components/SettingsProvider';
 
 interface FinanceFormProps {
   onAddEntry: (entry: FinanceEntry) => void;
@@ -20,6 +21,7 @@ interface FinanceFormProps {
 const STORAGE_KEY = 'vantage_weekly_log_draft';
 
 const FinanceForm = ({ onAddEntry, lastEntry }: FinanceFormProps) => {
+  const { snapshotWeekdayName } = useSettings();
   const [date, setDate] = useState(() => {
     const saved = localStorage.getItem(`${STORAGE_KEY}_date`);
     return saved || format(new Date(), 'yyyy-MM-dd');
@@ -120,7 +122,7 @@ const FinanceForm = ({ onAddEntry, lastEntry }: FinanceFormProps) => {
             </div>
             <div>
               <CardTitle className="text-xl font-bold tracking-tight">Log Weekly Entry</CardTitle>
-              <p className="text-xs font-semibold text-muted-foreground">Thursday Routine</p>
+              <p className="text-xs font-semibold text-muted-foreground">{snapshotWeekdayName} Routine</p>
             </div>
           </div>
           <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-full border">

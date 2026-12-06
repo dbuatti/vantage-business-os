@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { useSettings } from '@/components/SettingsProvider';
+import { WEEKDAY_NAMES } from '@/utils/snapshotWeekday';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,7 +37,8 @@ import {
   Check,
   RefreshCw,
   ExternalLink,
-  ShieldCheck
+  ShieldCheck,
+  CalendarCheck
 } from 'lucide-react';
 import { showError, showSuccess } from '@/utils/toast';
 import { applyBrandColor } from '@/utils/theme';
@@ -43,6 +47,7 @@ import PageLoading from '@/components/PageLoading';
 
 const Settings = () => {
   const { session } = useAuth();
+  const { snapshotWeekday, setSnapshotWeekday } = useSettings();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -264,6 +269,38 @@ const Settings = () => {
                   <Button onClick={handleSave} disabled={saving} className="rounded-xl gap-2 px-6">
                     <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Appearance'}
                   </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Weekly Routine */}
+            <Card className="border-0 shadow-sm">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <CalendarCheck className="w-5 h-5 text-primary" />
+                  <CardTitle>Weekly Routine</CardTitle>
+                </div>
+                <CardDescription>Which day you log your weekly savings and debt snapshot.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2 max-w-xs">
+                  <Label>Snapshot Day</Label>
+                  <Select
+                    value={String(snapshotWeekday)}
+                    onValueChange={(value) => setSnapshotWeekday(Number(value))}
+                  >
+                    <SelectTrigger className="rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WEEKDAY_NAMES.map((name, day) => (
+                        <SelectItem key={name} value={String(day)}>{name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Updates the snapshot prompt on the Dashboard and the Weekly Routine page.
+                  </p>
                 </div>
               </CardContent>
             </Card>

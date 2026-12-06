@@ -69,7 +69,7 @@ interface BusinessStats {
 
 const Index = () => {
   const { session } = useAuth();
-  const { selectedYear } = useSettings();
+  const { selectedYear, snapshotWeekdayName } = useSettings();
   const [loading, setLoading] = useState(true);
   const [transactionSummary, setTransactionSummary] = useState<TransactionSummary | null>(null);
   const [businessStats, setBusinessStats] = useState<BusinessStats | null>(null);
@@ -503,9 +503,9 @@ const Index = () => {
                 <span className="text-xs font-semibold uppercase tracking-wide opacity-80">Weekly Routine</span>
               </div>
               <div className="space-y-1">
-                <h3 className="text-lg font-bold">Thursday Snapshot</h3>
+                <h3 className="text-lg font-bold">{snapshotWeekdayName} Snapshot</h3>
                 <p className="text-sm font-medium opacity-80 leading-relaxed">
-                  It's time to log your weekly savings and debt snapshot. Keep your progress chart accurate.
+                  Wrap up the week: log your savings and debt snapshot to keep your progress chart accurate.
                 </p>
               </div>
               <Button variant="secondary" asChild className="w-full rounded-xl font-bold gap-2 shadow-lg group-hover:scale-[1.02] transition-transform">

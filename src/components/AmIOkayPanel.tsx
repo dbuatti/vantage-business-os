@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
+import { useSettings } from '@/components/SettingsProvider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -120,6 +121,7 @@ function medianOf(arr: number[]): number {
 
 const AmIOkayPanel = () => {
   const { session } = useAuth();
+  const { snapshotWeekdayName } = useSettings();
   const [accounts, setAccounts] = useState<Account[]>(loadAccounts);
   const [burnWindow, setBurnWindow] = useState<number>(loadBurnWindow);
   const [burnMethod, setBurnMethod] = useState<'mean' | 'median'>(loadBurnMethod);
@@ -747,13 +749,13 @@ const AmIOkayPanel = () => {
           </button>
           {showHelp && (
             <div className="mt-2 space-y-2 text-xs text-muted-foreground leading-relaxed">
-              <p><span className="font-semibold text-foreground">Weekly (Thursday, 2 min) — the one that matters.</span> Enter the five balances. Runway is only as good as the last snapshot, and this is what the panel exists for. Fold it into the money review you already do.</p>
+              <p><span className="font-semibold text-foreground">Weekly ({snapshotWeekdayName}, 2 min) — the one that matters.</span> Enter the five balances. Runway is only as good as the last snapshot, and this is what the panel exists for. Fold it into the money review you already do.</p>
               <p><span className="font-semibold text-foreground">Monthly (5 min).</span> Export your ING CSV and drop it on the Ledger import zone. Dedup is automatic, so overlapping date ranges are fine. Do it when you send the monthly exports.</p>
               <p className="text-[11px] italic">Note: with monthly imports the right edge of the income/burn chart lags about four weeks. Import fortnightly if that bothers you. Runway is unaffected either way.</p>
               <p><span className="font-semibold text-foreground">When an earmark gets paid — press Retire the same day.</span> Kriya (1 Jan), Bhutan (Mar), tax (May). If you don't, the money leaves your balance and stays deducted as an earmark, so runway reads lower than it is. There's a "Retire" button next to each earmark.</p>
               <p><span className="font-semibold text-foreground">Quarterly.</span> Glance at whether a new income category has appeared that isn't in the included set. IT and Arranging were added this year; a new stream is silently missed by the income chart until you add it.</p>
               <p><span className="font-semibold text-foreground">After each deploy.</span> If you see "Failed to fetch dynamically imported module", hard-refresh (Cmd+Shift+R). That's the browser holding the old build's asset list — not a bug.</p>
-              <p className="font-semibold text-foreground">The honest version: only the weekly balance entry is load-bearing. If you do nothing but type five numbers every Thursday, the panel stays true. Everything else degrades gracefully.</p>
+              <p className="font-semibold text-foreground">The honest version: only the weekly balance entry is load-bearing. If you do nothing but type five numbers every {snapshotWeekdayName.toLowerCase()}, the panel stays true. Everything else degrades gracefully.</p>
             </div>
           )}
         </div>

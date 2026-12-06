@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 
 const WeeklyLog = () => {
   const { session } = useAuth();
-  const { selectedYear } = useSettings();
+  const { selectedYear, snapshotWeekdayName } = useSettings();
   const [entries, setEntries] = useState<FinanceEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -158,7 +158,7 @@ const WeeklyLog = () => {
                 </div>
                 <span className="text-xs font-semibold opacity-70">Routine Mode</span>
               </div>
-              <h1 className="text-4xl font-bold tracking-tighter">Thursday Snapshot</h1>
+              <h1 className="text-4xl font-bold tracking-tighter">{snapshotWeekdayName} Snapshot</h1>
               <p className="text-white/70 text-lg font-medium max-w-xl">
                 Log your savings and debt to map your true financial progress.
               </p>
@@ -233,7 +233,7 @@ const WeeklyLog = () => {
                     <span className="text-xs font-semibold opacity-70">Why this matters</span>
                   </div>
                   <p className="text-sm font-medium leading-relaxed opacity-90">
-                    Recording your balances every Thursday creates a high-fidelity map of your wealth. 
+                    Recording your balances every {snapshotWeekdayName.toLowerCase()} creates a high-fidelity map of your wealth. 
                     It helps you spot if you're "behind" on credit card payments before they become a problem.
                   </p>
                 </CardContent>

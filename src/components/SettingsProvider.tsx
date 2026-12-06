@@ -5,12 +5,16 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/components/AuthProvider';
 import { showError } from '@/utils/toast';
 import { applyBrandColor } from '@/utils/theme';
+import { getSnapshotWeekday, setSnapshotWeekday, snapshotWeekdayName } from '@/utils/snapshotWeekday';
 
 interface SettingsContextType {
   selectedYear: string;
   setSelectedYear: (year: string) => Promise<void>;
   availableYears: string[];
   loading: boolean;
+  snapshotWeekday: number;
+  snapshotWeekdayName: string;
+  setSnapshotWeekday: (day: number) => void;
 }
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
@@ -21,6 +25,12 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   const [selectedYear, setSelectedYearState] = useState<string>(currentYear);
   const [availableYears, setAvailableYears] = useState<string[]>(['All', currentYear]);
   const [loading, setLoading] = useState(true);
+  const [snapshotWeekday, setSnapshotWeekdayState] = useState<number>(() => getSnapshotWeekday());
+
+  const updateSnapshotWeekday = useCallback((day: number) => {
+    setSnapshotWeekday(day);
+    setSnapshotWeekdayState(day);
+  }, []);
 
   const fetchSettings = useCallback(async () => {
     try {
@@ -106,7 +116,12 @@ export const SettingsProvider = ({ children }: { children: React.ReactNode }) =>
   };
 
   return (
-    <SettingsContext.Provider value={{ selectedYear, setSelectedYear, availableYears, loading }}>
+    <SettingsContext.Provider value={{
+      selectedYear, setSelectedYear, availableYears, loading,
+      snapshotWeekday,
+      snapshotWeekdayName: snapshotWeekdayName(snapshotWeekday),
+      setSnapshotWeekday: updateSnapshotWeekday,
+    }}>
       {children}
     </SettingsContext.Provider>
   );
