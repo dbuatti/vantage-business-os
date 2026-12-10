@@ -61,9 +61,9 @@ const FinanceTable = ({ entries, onDeleteEntry, onUpdateEntry }: FinanceTablePro
 
   const formatCurrency = (val: number | undefined) => {
     if (val === undefined) return "";
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-AU', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'AUD',
       signDisplay: 'always'
     }).format(val);
   };

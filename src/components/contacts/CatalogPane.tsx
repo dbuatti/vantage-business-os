@@ -138,7 +138,7 @@ const CatalogPane = () => {
   );
 
   const formatCurrency = (val: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(val);
+    new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(val);
 
   return (
     <div className="space-y-6">

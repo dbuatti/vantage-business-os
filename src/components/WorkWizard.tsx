@@ -167,9 +167,9 @@ const WorkWizard = ({ transactions, onComplete, open, onOpenChange }: WorkWizard
   };
 
   const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-AU', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'AUD',
     }).format(val);
   };
 

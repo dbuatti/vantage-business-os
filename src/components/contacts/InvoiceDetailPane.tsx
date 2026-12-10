@@ -106,7 +106,7 @@ const InvoiceDetailPane = ({ invoiceId, onBack }: InvoiceDetailPaneProps) => {
   };
 
   const formatCurrency = (val: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(val);
+    new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(val);
 
   if (loading)
     return (

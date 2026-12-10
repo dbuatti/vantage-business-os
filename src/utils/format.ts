@@ -1,12 +1,12 @@
 import { format, parseISO } from 'date-fns';
 
 /**
- * Formats a number as USD currency.
+ * Formats a number as AUD currency.
  */
 export const formatCurrency = (amount: number, includeSign = false) => {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-AU', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'AUD',
     signDisplay: includeSign ? 'always' : 'auto',
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,

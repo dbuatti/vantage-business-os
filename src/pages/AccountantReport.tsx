@@ -224,7 +224,7 @@ const AccountantReport = () => {
   }, [workTransactions, taxRate]);
 
   const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+    return new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(val);
   };
 
   const exportReport = () => {
