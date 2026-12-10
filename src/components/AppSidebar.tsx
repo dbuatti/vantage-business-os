@@ -54,28 +54,53 @@ const AppSidebar = () => {
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isNavActive(item.url, location.pathname, location.search)}
-                      tooltip={item.title}
-                      className="h-11 rounded-xl px-4"
-                    >
-                      <Link to={item.url} className="flex items-center gap-3">
-                        <item.icon
-                          className={cn(
-                            "w-4 h-4",
-                            isNavActive(item.url, location.pathname, location.search)
-                              ? "text-primary"
-                              : "text-muted-foreground"
-                          )}
-                        />
-                        <span className="font-bold text-sm">{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {group.items.map((item) => {
+                  const itemActive = isNavActive(item.url, location.pathname, location.search);
+                  const sectionActive =
+                    itemActive ||
+                    location.pathname === item.url.split("?")[0];
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={itemActive}
+                        tooltip={item.title}
+                        className="h-11 rounded-xl px-4"
+                      >
+                        <Link to={item.url} className="flex items-center gap-3">
+                          <item.icon
+                            className={cn(
+                              "w-4 h-4",
+                              itemActive ? "text-primary" : "text-muted-foreground"
+                            )}
+                          />
+                          <span className="font-bold text-sm">{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                      {item.children && sectionActive && (
+                        <div className="ml-6 mt-1 space-y-0.5 border-l border-border pl-3 group-data-[collapsible=icon]:hidden">
+                          {item.children.map((child) => (
+                            <SidebarMenuButton
+                              key={child.title}
+                              asChild
+                              isActive={
+                                child.url.includes("?")
+                                  ? isNavActive(child.url, location.pathname, location.search)
+                                  : location.pathname === child.url && !location.search
+                              }
+                              tooltip={child.title}
+                              className="h-8 rounded-lg px-2"
+                            >
+                              <Link to={child.url} className="text-xs font-semibold">
+                                {child.title}
+                              </Link>
+                            </SidebarMenuButton>
+                          ))}
+                        </div>
+                      )}
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -83,14 +108,6 @@ const AppSidebar = () => {
       </SidebarContent>
 
       <SidebarFooter className="p-4 space-y-4">
-        <div className="px-4 py-3 rounded-2xl bg-muted/50 border group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-semibold text-muted-foreground">System Status</span>
-          </div>
-          <p className="text-[11px] font-medium leading-tight">All systems operational. Real-time sync enabled.</p>
-        </div>
-
         <SidebarMenu>
           {footerNav.map((item) => (
             <SidebarMenuItem key={item.title}>
@@ -114,7 +131,7 @@ const AppSidebar = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold truncate">{session?.user.email?.split("@")[0]}</p>
-                <p className="text-xs font-semibold opacity-70">Pro Member</p>
+                <p className="text-xs font-semibold opacity-70">Signed in</p>
               </div>
             </div>
           </SidebarMenuItem>

@@ -77,12 +77,33 @@ const EXPENSE_GROUPS = [
 
 export type TrackerView = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
+export interface TrackerTransaction {
+  id?: string;
+  transaction_date: string;
+  amount: number;
+  category_1: string;
+  category_2?: string;
+  description: string;
+  notes?: string;
+}
+
+export interface TrackerBudget {
+  category_name: string;
+  amount: number;
+  month: number | null;
+}
+
+export interface TrackerCategoryGroup {
+  category_name: string;
+  group_name: string;
+}
+
 const MasterTracker = () => {
   const { session } = useAuth();
   const { selectedYear } = useSettings();
-  const [transactions, setTransactions] = useState<Record<string, unknown>[]>([]);
-  const [categoryGroups, setCategoryGroups] = useState<Record<string, unknown>[]>([]);
-  const [budgets, setBudgets] = useState<Record<string, unknown>[]>([]);
+  const [transactions, setTransactions] = useState<TrackerTransaction[]>([]);
+  const [categoryGroups, setCategoryGroups] = useState<TrackerCategoryGroup[]>([]);
+  const [budgets, setBudgets] = useState<TrackerBudget[]>([]);
   const [loading, setLoading] = useState(true);
   const [showBudgetDialog, setShowBudgetDialog] = useState(false);
   const [trackerView, setTrackerView] = useState<TrackerView>(() => {
@@ -127,7 +148,7 @@ const MasterTracker = () => {
     open: boolean;
     category: string;
     periodLabel: string;
-    txns: Record<string, unknown>[];
+    txns: TrackerTransaction[];
     budget: number;
   }>({ open: false, category: '', periodLabel: '', txns: [], budget: 0 });
 
@@ -261,7 +282,7 @@ const MasterTracker = () => {
     return { totalSpent, totalBudget, remaining, percentUtilized, avgSpend, daysRemaining, periodLabel };
   }, [transactions, budgets, trackerView, year]);
 
-  const handleCellClick = (category: string, periodLabel: string, txns: Record<string, unknown>[], budget: number) => {
+  const handleCellClick = (category: string, periodLabel: string, txns: TrackerTransaction[], budget: number) => {
     setDrilldown({ open: true, category, periodLabel, txns, budget });
   };
 

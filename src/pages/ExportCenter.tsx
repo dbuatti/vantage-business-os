@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import { format, startOfYear, endOfYear, parseISO, isWithinInterval } from 'date-fns';
 import { showError, showSuccess } from '@/utils/toast';
-import { generateExcel, prepareAccountantData } from '@/utils/excelExport';
+import { generateExcel, prepareAccountantData, type ExportInvoice, type ExportSettings } from '@/utils/excelExport';
+import type { Transaction } from '@/types/finance';
 import { cn } from '@/lib/utils';
 import PageLoading from '@/components/PageLoading';
 import { Link } from 'react-router-dom';
@@ -39,7 +40,7 @@ const ExportCenter = () => {
   const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString());
   const [reportType, setReportType] = useState<'fy' | 'cy'>('fy');
   
-  const [data, setData] = useState<{ transactions: Record<string, unknown>[], invoices: Record<string, unknown>[], settings: Record<string, unknown> | null }>({ 
+  const [data, setData] = useState<{ transactions: Transaction[], invoices: ExportInvoice[], settings: ExportSettings | null }>({
     transactions: [], 
     invoices: [],
     settings: null
@@ -67,7 +68,7 @@ const ExportCenter = () => {
       const endDateStr = format(reportInterval.end, 'yyyy-MM-dd');
 
       // Fetch transactions with pagination to ensure we get everything in the range
-      let allTransactions: Record<string, unknown>[] = [];
+      let allTransactions: Transaction[] = [];
       let from = 0;
       const step = 1000;
       let hasMore = true;

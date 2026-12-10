@@ -41,6 +41,8 @@ import SubscriptionAudit from '@/components/SubscriptionAudit';
 import PageLoading from '@/components/PageLoading';
 import ExpenseStory from '@/pages/ExpenseStory';
 import TimeGlance from '@/pages/TimeGlance';
+import type { Transaction } from '@/types/finance';
+import { fetchAllPaginated } from '@/utils/supabase';
 
 interface Insight {
   title: string;
@@ -57,6 +59,18 @@ interface SuggestedBudget {
   reasoning: string;
 }
 
+interface AIPrediction {
+  category?: string;
+  severity?: string;
+  prediction?: string;
+}
+
+interface AITacticalAdvice {
+  title?: string;
+  advice?: string;
+  impact?: string;
+}
+
 interface AIInsights {
   headline?: string;
   summary?: string;
@@ -64,20 +78,32 @@ interface AIInsights {
   scoreLabel?: string;
   status?: string;
   insights?: Insight[];
-  predictions?: Record<string, unknown>[];
-  tacticalAdvice?: Record<string, unknown>[];
+  predictions?: AIPrediction[];
+  tacticalAdvice?: AITacticalAdvice[];
   quickWins?: string[];
   suggestedBudgets?: SuggestedBudget[];
   coachingNote?: string;
+}
+
+interface CategoryGroupRow {
+  category_name: string;
+  group_name: string;
+}
+
+interface BudgetRow {
+  category_name: string;
+  amount: number;
+  month: number | null;
+  year: number;
 }
 
 const Insights = () => {
   const { session, loading: authLoading } = useAuth();
   const { selectedYear } = useSettings();
   const navigate = useNavigate();
-  const [transactions, setTransactions] = useState<Record<string, unknown>[]>([]);
-  const [categoryGroups, setCategoryGroups] = useState<Record<string, unknown>[]>([]);
-  const [budgets, setBudgets] = useState<Record<string, unknown>[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [categoryGroups, setCategoryGroups] = useState<CategoryGroupRow[]>([]);
+  const [budgets, setBudgets] = useState<BudgetRow[]>([]);
   const [priorYearCategoryTotals, setPriorYearCategoryTotals] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -118,32 +144,16 @@ const Insights = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      let allData: Record<string, unknown>[] = [];
-      let from = 0;
-      const step = 1000;
-      let hasMore = true;
-
-      while (hasMore) {
-        let query = supabase
-          .from('finance_transactions')
-          .select('*')
-          .order('transaction_date', { ascending: false });
-
-        if (selectedYear !== 'All') {
-          query = query.gte('transaction_date', `${selectedYear}-01-01`).lte('transaction_date', `${selectedYear}-12-31`);
-        }
-
-        const { data, error } = await query.range(from, from + step - 1);
-        
-        if (error) throw error;
-        if (data && data.length > 0) {
-          allData = [...allData, ...data];
-          if (data.length < step) hasMore = false;
-          else from += step;
-        } else {
-          hasMore = false;
-        }
-      }
+      const allData = await fetchAllPaginated<Transaction>({
+        table: 'finance_transactions',
+        select: '*',
+        order: [
+          { column: 'transaction_date', ascending: false },
+          { column: 'id', ascending: false },
+        ],
+        yearFilter: selectedYear !== 'All' ? { column: 'transaction_date', year: selectedYear } : undefined,
+        pageSize: 1000,
+      });
       setTransactions(allData);
 
       const { data: groups } = await supabase.from('category_groups').select('*');
@@ -157,13 +167,13 @@ const Insights = () => {
       // Prior-year category summary via server-side aggregate instead of pulling
       // every prior-year transaction down just to sum it.
       const priorYear = year - 1;
-      const { data: priorYearRows } = await supabase.rpc<FinanceSummaryRow>('finance_summary', {
+      const { data: priorYearRows } = await supabase.rpc('finance_summary', {
         start_date: `${priorYear}-01-01`,
         end_date: `${priorYear}-12-31`
       });
 
       const priorTotals: Record<string, number> = {};
-      (priorYearRows || []).forEach((t: FinanceSummaryRow) => {
+      ((priorYearRows ?? []) as FinanceSummaryRow[]).forEach((t) => {
         const cat = t.category_1 || 'Uncategorized';
         priorTotals[cat] = (priorTotals[cat] || 0) + Number(t.expense);
       });

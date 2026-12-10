@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/table";
 import ImportCategoryMapper from './ImportCategoryMapper';
 
-interface ParsedTransaction {
+export interface ParsedTransaction {
   transaction_date: string;
   description: string;
   credit: number | null;

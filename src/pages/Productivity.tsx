@@ -23,10 +23,25 @@ import TimeLogChart from '@/components/TimeLogChart';
 import PageLoading from '@/components/PageLoading';
 import { showError } from '@/utils/toast';
 
+interface ProductivityTicket {
+  client_id: string;
+  client_display_name?: string;
+  actual_hours?: number | null;
+  estimated_hours?: number | null;
+  status?: string;
+  category?: string;
+  updated_at?: string;
+}
+
+interface ProductivityInvoice {
+  client_id: string;
+  total_amount?: number | null;
+}
+
 const Productivity = () => {
   const { session } = useAuth();
-  const [tickets, setTickets] = useState<Record<string, unknown>[]>([]);
-  const [invoices, setInvoices] = useState<Record<string, unknown>[]>([]);
+  const [tickets, setTickets] = useState<ProductivityTicket[]>([]);
+  const [invoices, setInvoices] = useState<ProductivityInvoice[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -58,14 +73,14 @@ const Productivity = () => {
     const clientHours: Record<string, { name: string, hours: number, invoiced: number }> = {};
     tickets.forEach(t => {
       if (!clientHours[t.client_id]) {
-        clientHours[t.client_id] = { name: t.client_display_name, hours: 0, invoiced: 0 };
+        clientHours[t.client_id] = { name: t.client_display_name || 'Unknown client', hours: 0, invoiced: 0 };
       }
       clientHours[t.client_id].hours += (t.actual_hours || 0);
     });
 
     invoices.forEach(inv => {
       if (clientHours[inv.client_id]) {
-        clientHours[inv.client_id].invoiced += inv.total_amount;
+        clientHours[inv.client_id].invoiced += inv.total_amount || 0;
       }
     });
 
@@ -87,7 +102,7 @@ const Productivity = () => {
     const weeklyData = days.map(day => ({
       day: format(day, 'EEE'),
       hours: tickets
-        .filter(t => format(new Date(t.updated_at), 'yyyy-MM-dd') === format(day, 'yyyy-MM-dd'))
+        .filter(t => t.updated_at && format(new Date(t.updated_at), 'yyyy-MM-dd') === format(day, 'yyyy-MM-dd'))
         .reduce((s, t) => s + (t.actual_hours || 0), 0) // This is a simplification
     }));
 
@@ -126,7 +141,7 @@ const Productivity = () => {
               <DollarSign className="w-5 h-5 opacity-50" />
             </div>
             <p className="text-3xl font-black">
-              ${stats.totalHours > 0 ? (invoices.reduce((s, i) => s + i.total_amount, 0) / stats.totalHours).toFixed(0) : '0'}
+              ${stats.totalHours > 0 ? (invoices.reduce((s, i) => s + (i.total_amount || 0), 0) / stats.totalHours).toFixed(0) : '0'}
             </p>
             <p className="text-xs opacity-70 mt-1">Revenue per logged hour</p>
           </CardContent>

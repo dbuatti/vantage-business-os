@@ -99,11 +99,12 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
       const end = `${targetYear}-12-31`;
 
       const [summaryRes, groupsRes] = await Promise.all([
-        supabase.rpc<FinanceSummaryRow>('finance_summary', { start_date: start, end_date: end }),
+        supabase.rpc('finance_summary', { start_date: start, end_date: end }),
         supabase.from('category_groups').select('*')
       ]);
 
       if (summaryRes.error) throw summaryRes.error;
+      const summaryRows = (summaryRes.data ?? []) as FinanceSummaryRow[];
 
       const catToGroupLocal: Record<string, string> = {};
       groupsRes.data?.forEach(cg => { catToGroupLocal[cg.category_name] = cg.group_name; });
@@ -113,7 +114,7 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
       GROUPS.forEach(g => groupTotals[g] = 0);
 
       let totalExpenses = 0;
-      summaryRes.data?.forEach(t => {
+      summaryRows.forEach(t => {
         const absAmount = Number(t.expense);
         totalExpenses += absAmount;
         const group = catToGroupLocal[t.category_1 || ''];
@@ -136,12 +137,12 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
         categoryMonthly,
         totalIncome: 0,
         totalExpenses,
-        hasData: summaryRes.data !== null && summaryRes.data.length > 0,
+        hasData: summaryRows.length > 0,
       });
       setCatToGroup(catToGroupLocal);
     } catch (error) {
       console.error("Error fetching prior year data:", error);
-      setPriorYearData({ groupMonthly: {}, totalIncome: 0, totalExpenses: 0, hasData: false });
+      setPriorYearData({ groupMonthly: {}, categoryMonthly: {}, totalIncome: 0, totalExpenses: 0, hasData: false });
     }
   }, [session]);
 
@@ -330,7 +331,7 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
         ...formBudgets.map(b => ({
           user_id: session.user.id,
           category_name: b.category_name,
-          amount: parseFloat(b.amount) || 0,
+          amount: parseFloat(String(b.amount)) || 0,
           year,
           month: 0,
           updated_at: new Date().toISOString()
@@ -338,7 +339,7 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
         ...formCategoryBudgets.map(b => ({
           user_id: session.user.id,
           category_name: b.category_name,
-          amount: parseFloat(b.amount) || 0,
+          amount: parseFloat(String(b.amount)) || 0,
           year,
           month: 0,
           updated_at: new Date().toISOString()
@@ -593,9 +594,9 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
             const groupName = budget.category_name;
             const suggestion = adjustedSuggestions.ready ? (adjustedSuggestions.adjusted[groupName] || 0) : 0;
             const historicalAnnual = (historicalData.groupTotals[groupName] || 0) * (12 / Math.max(1, historicalData.monthsOfData));
-            const isDifferent = adjustedSuggestions.ready && Math.abs(parseFloat(budget.amount) - suggestion) > 1;
+            const isDifferent = adjustedSuggestions.ready && Math.abs(parseFloat(String(budget.amount)) - suggestion) > 1;
             const priorYearMonthly = priorYearData.groupMonthly[groupName] || 0;
-            const isPriorYear = Math.abs(parseFloat(budget.amount) - priorYearMonthly) <= 1;
+            const isPriorYear = Math.abs(parseFloat(String(budget.amount)) - priorYearMonthly) <= 1;
             const subCategories = categoriesByGroup[groupName] || [];
             const expanded = expandedGroups[groupName];
             const catBudgetAmount = (cat: string) => {
@@ -680,8 +681,8 @@ const BudgetDialog = ({ open, onOpenChange, year, onSuccess, existingBudgets }: 
                       const catSuggestion = suggestCategory(groupName, cat);
                       const catHistoricalAnnual = (historicalData.categoryTotals[cat] || 0) * (12 / Math.max(1, historicalData.monthsOfData));
                       const catPriorYear = priorYearData.categoryMonthly[cat] || 0;
-                      const catIsDifferent = adjustedSuggestions.ready && Math.abs(parseFloat(catBudgetAmount(cat)) - catSuggestion) > 1;
-                      const catIsPriorYear = catPriorYear > 0 && Math.abs(parseFloat(catBudgetAmount(cat)) - catPriorYear) <= 1;
+                      const catIsDifferent = adjustedSuggestions.ready && Math.abs(parseFloat(String(catBudgetAmount(cat))) - catSuggestion) > 1;
+                      const catIsPriorYear = catPriorYear > 0 && Math.abs(parseFloat(String(catBudgetAmount(cat))) - catPriorYear) <= 1;
                       return (
                         <div key={cat} className="flex flex-col gap-2 p-3 rounded-xl bg-muted/20 border border-transparent hover:border-primary/20 transition-all">
                           <div className="flex items-center justify-between gap-2">

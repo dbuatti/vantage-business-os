@@ -99,7 +99,7 @@ const TransactionFiltersComponent = ({
             </SelectContent>
           </Select>
 
-          <Select value={filters.type} onValueChange={(v) => updateFilter('type', v)}>
+          <Select value={filters.type} onValueChange={(v) => updateFilter('type', v as TransactionFilters['type'])}>
             <SelectTrigger className="w-32 rounded-xl">
               <SelectValue placeholder="Type" />
             </SelectTrigger>
@@ -110,7 +110,7 @@ const TransactionFiltersComponent = ({
             </SelectContent>
           </Select>
 
-          <Select value={filters.work} onValueChange={(v) => updateFilter('work', v)}>
+          <Select value={filters.work} onValueChange={(v) => updateFilter('work', v as TransactionFilters['work'])}>
             <SelectTrigger className="w-32 rounded-xl">
               <SelectValue placeholder="Work" />
             </SelectTrigger>

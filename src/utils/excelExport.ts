@@ -1,6 +1,30 @@
 "use client";
 
 import { format, parseISO, eachMonthOfInterval, isSameMonth } from 'date-fns';
+export interface ExportTransaction {
+  amount: number;
+  is_work?: boolean | null;
+  category_1?: string | null;
+  category_2?: string | null;
+  transaction_date: string;
+  description?: string | null;
+  notes?: string | null;
+  account_label?: string | null;
+}
+
+export interface ExportInvoice {
+  number?: string | null;
+  invoice_date?: string | null;
+  client_display_name?: string | null;
+  status?: string | null;
+  total_amount?: number | null;
+}
+
+export interface ExportSettings {
+  company_name?: string | null;
+  company_abn?: string | null;
+  company_email?: string | null;
+}
 
 interface ExportData {
   filename: string;
@@ -29,10 +53,10 @@ export const generateExcel = async ({ filename, sheets }: ExportData) => {
 };
 
 export const prepareAccountantData = (
-  transactions: Record<string, unknown>[], 
-  invoices: Record<string, unknown>[], 
-  periodLabel: string, 
-  settings: Record<string, unknown>,
+  transactions: ExportTransaction[],
+  invoices: ExportInvoice[],
+  periodLabel: string,
+  settings: ExportSettings | null,
   reportInterval: { start: Date, end: Date }
 ) => {
   const workTxns = transactions.filter(t => t.is_work);

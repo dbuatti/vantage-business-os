@@ -18,6 +18,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { formatCurrency } from "@/utils/format";
 import { Building2, User, Plus, Search, Package, Trash2, Users, RefreshCw } from "lucide-react";
 import { format } from "date-fns";
 import { showError, showSuccess } from "@/utils/toast";
@@ -136,9 +145,6 @@ const Contacts = () => {
       c.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const formatCurrency = (val: number) =>
-    new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(val);
-
   return (
     <div className="w-full p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -168,6 +174,7 @@ const Contacts = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search clients..."
+              aria-label="Search clients"
               className="pl-10 rounded-xl"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -204,13 +211,23 @@ const Contacts = () => {
               filteredClients.map((client) => (
                 <div
                   key={client.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View ${client.display_name}`}
+                  aria-current={selection.kind === "client" && selection.client.id === client.id ? "true" : undefined}
                   className={cn(
-                    "group relative w-full flex items-center gap-3 p-3 rounded-2xl border transition-all cursor-pointer",
+                    "group relative w-full flex items-center gap-3 p-3 rounded-2xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
                     selection.kind === "client" && selection.client.id === client.id
                       ? "bg-primary/10 border-primary/30"
                       : "bg-card border-transparent hover:border-primary/20"
                   )}
                   onClick={() => selectClient(client.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      selectClient(client.id);
+                    }
+                  }}
                 >
                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                     {client.is_company ? <Building2 className="w-5 h-5" /> : <User className="w-5 h-5" />}
@@ -297,10 +314,12 @@ const Contacts = () => {
       </div>
 
       {/* Add client dialog */}
-      {showAddDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowAddDialog(false)}>
-          <div className="w-full max-w-md rounded-2xl bg-background p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-xl font-bold">Add New Client</h2>
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+        <DialogContent className="rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Client</DialogTitle>
+            <DialogDescription>Details appear on invoices and tickets for this client.</DialogDescription>
+          </DialogHeader>
             <div className="space-y-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Display Name</label>
@@ -356,17 +375,16 @@ const Contacts = () => {
                 </div>
               )}
             </div>
-            <div className="flex justify-end gap-2">
+            <DialogFooter>
               <Button variant="outline" onClick={() => setShowAddDialog(false)} className="rounded-xl">
                 Cancel
               </Button>
               <Button onClick={handleAddClient} className="rounded-xl" disabled={!addForm.display_name}>
                 Add Client
               </Button>
-            </div>
-          </div>
-        </div>
-      )}
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={deleteConfirmId !== null} onOpenChange={(open) => { if (!open) setDeleteConfirmId(null); }}>
         <AlertDialogContent className="rounded-2xl">

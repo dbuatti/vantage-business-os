@@ -34,7 +34,7 @@ const queryClient = new QueryClient({
 const ROUTE_TITLES: Array<[RegExp, string]> = [
   [/^\/login$/, "Login"],
   [/^\/portal\//, "Accountant Portal"],
-  [/^\/$/, "Command Center"],
+  [/^\/$/, "Dashboard"],
   [/^\/master-tracker$/, "Master Tracker"],
   [/^\/finance$/, "Ledger"],
   [/^\/contacts$/, "Contacts"],
@@ -44,13 +44,38 @@ const ROUTE_TITLES: Array<[RegExp, string]> = [
   [/^\/settings$/, "Settings"],
 ];
 
+const SUBVIEW_TITLES: Record<string, string> = {
+  "view=subscriptions": "Subscriptions",
+  "view=budgets": "Budgets & Savings",
+  "view=weekly": "Weekly Routine",
+  "view=categories": "Categories",
+  "view=report": "Accountant Report",
+  "view=portal": "Accountant Portal",
+  "view=export": "Export",
+  "view=roi": "Project ROI",
+  "tab=narrative": "Expense Story",
+  "tab=time": "Time Glance",
+};
+
 const PageTitle = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
     const match = ROUTE_TITLES.find(([re]) => re.test(pathname));
-    document.title = match
-      ? `${match[1]} | Vantage`
-      : "Vantage | The Intelligent Business OS";
+    const base = match ? match[1] : "Vantage";
+    const sub = SUBVIEW_TITLES[search.replace(/^\?/, "")];
+    document.title = sub && match
+      ? `${base} · ${sub} | Vantage`
+      : match
+        ? `${match[1]} | Vantage`
+        : "Vantage | The Intelligent Business OS";
+  }, [pathname, search]);
+  return null;
+};
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
   }, [pathname]);
   return null;
 };
@@ -101,6 +126,7 @@ const App = () => (
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <ErrorBoundary>
               <PageTitle />
+              <ScrollToTop />
               <Routes>
                 <Route path="/login" element={<Suspense fallback={<LoadingFallback />}><FadeIn><Login /></FadeIn></Suspense>} />
                 

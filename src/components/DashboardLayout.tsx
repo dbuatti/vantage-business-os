@@ -25,8 +25,20 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const navigate = useNavigate();
   const { selectedYear, setSelectedYear, availableYears } = useSettings();
 
+  const openCommandPalette = () => {
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true })
+    );
+  };
+
   return (
     <SidebarProvider>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <div className="flex min-h-screen w-full bg-background">
         <AppSidebar />
         <main className="flex-1 flex flex-col min-w-0">
@@ -34,17 +46,21 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             <div className="flex items-center gap-4">
               <SidebarTrigger />
               <div className="h-4 w-[1px] bg-border hidden sm:block" />
-              <Button 
-                variant="ghost" 
-                size="sm" 
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground sm:hidden rounded-lg"
+                onClick={openCommandPalette}
+                aria-label="Search (Command K)"
+              >
+                <Search className="w-4 h-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 className="text-muted-foreground hidden sm:flex items-center gap-2 rounded-lg px-3"
-                onClick={() => {
-                  const event = new KeyboardEvent('keydown', {
-                    key: 'k',
-                    metaKey: true,
-                  });
-                  document.dispatchEvent(event);
-                }}
+                onClick={openCommandPalette}
+                aria-label="Search (Command K)"
               >
                 <Search className="w-4 h-4" />
                 <span className="text-xs">Search...</span>
@@ -56,7 +72,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <Select value={selectedYear} onValueChange={setSelectedYear}>
-                  <SelectTrigger className="w-[100px] h-9 rounded-xl bg-muted/50 border-0 font-bold text-xs">
+                  <SelectTrigger aria-label="Financial year" className="w-[100px] h-9 rounded-xl bg-muted/50 border-0 font-bold text-xs">
                     <Calendar className="w-3 h-3 mr-2 text-primary" />
                     <SelectValue />
                   </SelectTrigger>
@@ -71,7 +87,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <Button 
                 size="sm" 
                 className="rounded-xl h-9 gap-2 px-4 font-bold shadow-lg shadow-primary/20"
-                onClick={() => navigate('/finance')}
+                onClick={() => navigate('/finance?new=1')}
               >
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">Add Transaction</span>
@@ -80,7 +96,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               <ThemeToggle />
             </div>
           </header>
-          <div className="flex-1 overflow-y-auto">
+          <div id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto outline-none">
             {children}
           </div>
         </main>

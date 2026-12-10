@@ -24,6 +24,7 @@ export default defineConfig(() => ({
           'vendor-supabase': ['@supabase/supabase-js'],
           'vendor-date': ['date-fns'],
           'vendor-icons': ['lucide-react'],
+          'vendor-charts': ['recharts'],
         },
       },
     },

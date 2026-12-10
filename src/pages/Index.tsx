@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import CashFlowForecast from '@/components/CashFlowForecast';
+import React, { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import AmIOkayPanel from '@/components/AmIOkayPanel';
 import AnimatedNumber from '@/components/AnimatedNumber';
 import SmartAlerts from '@/components/SmartAlerts';
 import PageLoading from '@/components/PageLoading';
-import { MadeWithDyad } from "@/components/made-with-dyad";
+
+const CashFlowForecast = lazy(() => import('@/components/CashFlowForecast'));
 import { 
   TrendingUp, 
   ListFilter, 
@@ -47,13 +47,32 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+interface DashboardTransaction {
+  id: string;
+  description: string;
+  amount: number;
+  transaction_date: string;
+  category_1: string;
+  is_work: boolean;
+  notes?: string;
+  business_stream?: string;
+}
+
+interface DashboardInvoice {
+  id: string;
+  status: string | null;
+  total_amount: number | null;
+  due_date?: string | null;
+  invoice_date?: string | null;
+}
+
 interface TransactionSummary {
   totalTransactions: number;
   totalIncome: number;
   totalExpenses: number;
   net: number;
-  recentTransactions: Record<string, unknown>[];
-  allTransactions: Record<string, unknown>[];
+  recentTransactions: DashboardTransaction[];
+  allTransactions: DashboardTransaction[];
   musicNet: number;
   kineNet: number;
 }
@@ -61,7 +80,7 @@ interface TransactionSummary {
 interface BusinessStats {
   totalClients: number;
   outstandingAmount: number;
-  recentInvoices: Record<string, unknown>[];
+  recentInvoices: DashboardInvoice[];
   taxReadiness: number;
   burnRate: number;
   runway: number;
@@ -71,10 +90,10 @@ const Index = () => {
   const { session } = useAuth();
   const { selectedYear, snapshotWeekdayName } = useSettings();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [transactionSummary, setTransactionSummary] = useState<TransactionSummary | null>(null);
   const [businessStats, setBusinessStats] = useState<BusinessStats | null>(null);
-  const [allInvoices, setAllInvoices] = useState<Record<string, unknown>[]>([]);
-  const [allClients, setAllClients] = useState<Record<string, unknown>[]>([]);
+  const [allInvoices, setAllInvoices] = useState<DashboardInvoice[]>([]);
   const navigate = useNavigate();
 
   const fetchTransactionSummary = useCallback(async () => {
@@ -116,6 +135,7 @@ const Index = () => {
       });
     } catch (error: unknown) {
       console.error("Error fetching transactions:", error);
+      setLoadError(true);
       showError(error instanceof Error ? error.message : 'Failed to load transactions');
     }
   }, [selectedYear]);
@@ -135,7 +155,6 @@ const Index = () => {
 
       const { data: invoices } = await invoicesQuery;
       
-      setAllClients(clients || []);
       setAllInvoices(invoices || []);
 
       const outstanding = (invoices || [])
@@ -183,12 +202,14 @@ const Index = () => {
       });
     } catch (error) {
       console.error("Error fetching business stats:", error);
+      setLoadError(true);
       showError(error instanceof Error ? error.message : 'Failed to load business stats');
     }
   }, [selectedYear]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       await Promise.all([
         fetchTransactionSummary(),
@@ -219,7 +240,7 @@ const Index = () => {
       <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
         {/* Am I okay? — first thing on the landing route, renders from cache instantly */}
         <AmIOkayPanel />
-        <PageLoading label="Loading Command Center" />
+        <PageLoading label="Loading Dashboard" />
       </div>
     );
   }
@@ -235,7 +256,7 @@ const Index = () => {
             <greeting.icon className={cn("w-5 h-5", greeting.color)} />
             <span className="text-xs font-semibold text-muted-foreground">{greeting.text}</span>
           </div>
-          <h1 className="text-4xl font-bold tracking-tight">Command Center</h1>
+          <h1 className="text-4xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground text-lg">Your business intelligence at a glance.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -246,12 +267,22 @@ const Index = () => {
         </div>
       </header>
 
+      {loadError && (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border border-danger-border bg-danger-bg px-5 py-4 animate-fade-in">
+          <p className="text-sm font-semibold text-danger flex-1">
+            Some dashboard data could not be loaded. Your other data is unaffected.
+          </p>
+          <Button variant="outline" size="sm" onClick={fetchData} className="rounded-xl font-bold shrink-0">
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* Proactive Smart Alerts */}
       {transactionSummary && businessStats && (
-        <SmartAlerts 
-          transactions={transactionSummary.allTransactions} 
-          invoices={allInvoices} 
-          clients={allClients} 
+        <SmartAlerts
+          transactions={transactionSummary.allTransactions}
+          invoices={allInvoices}
         />
       )}
 
@@ -437,7 +468,7 @@ const Index = () => {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {transactionSummary.recentTransactions.map((t) => (
-                      <div key={t.id} className="flex items-center justify-between py-4 px-5 rounded-xl bg-background border hover:border-primary/30 hover:shadow-md transition-all group">
+                      <Link key={t.id} to="/finance" className="flex items-center justify-between py-4 px-5 rounded-xl bg-background border hover:border-primary/30 hover:shadow-md transition-all group">
                         <div className="flex items-center gap-4 min-w-0">
                           <div className={cn(
                             "w-3 h-3 rounded-full shrink-0 shadow-sm",
@@ -457,7 +488,7 @@ const Index = () => {
                           </span>
                           <p className="text-[9px] text-muted-foreground font-bold">{format(new Date(t.transaction_date), 'MMM dd')}</p>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -518,7 +549,9 @@ const Index = () => {
 
           {/* AI Forecast */}
           {transactionSummary && (
-            <CashFlowForecast transactions={transactionSummary.allTransactions} />
+            <Suspense fallback={<div className="h-48 rounded-2xl bg-muted animate-pulse" aria-label="Loading forecast" />}>
+              <CashFlowForecast transactions={transactionSummary.allTransactions} />
+            </Suspense>
           )}
 
           {/* Quick Actions */}
@@ -565,9 +598,6 @@ const Index = () => {
         </div>
       </div>
 
-      <footer className="pt-12 pb-6">
-        <MadeWithDyad />
-      </footer>
     </div>
   );
 };

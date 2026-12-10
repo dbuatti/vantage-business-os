@@ -99,7 +99,7 @@ const TransactionCharts = ({ transactions, categoryGroups }: TransactionChartsPr
             const monthIdx = monthNames.indexOf(parts[0].toLowerCase().substring(0, 3));
             return new Date(parseInt(parts[1]), monthIdx);
           };
-          return parseMonth(a.month).getTime() - parseMonth(b.month).getTime();
+          return parseMonth(String(a.month)).getTime() - parseMonth(String(b.month)).getTime();
         } catch { return 0; }
       });
   }, [transactions, catToGroup]);
@@ -117,9 +117,9 @@ const TransactionCharts = ({ transactions, categoryGroups }: TransactionChartsPr
 
       const groupName = catToGroup[t.category_1] || 'Other';
       if (months[monthKey][groupName] !== undefined) {
-        months[monthKey][groupName] += Math.abs(t.amount);
+        months[monthKey][groupName] = Number(months[monthKey][groupName] ?? 0) + Math.abs(t.amount);
       } else {
-        months[monthKey]['Other'] += Math.abs(t.amount);
+        months[monthKey]['Other'] = Number(months[monthKey]['Other'] ?? 0) + Math.abs(t.amount);
       }
     });
 
@@ -132,7 +132,7 @@ const TransactionCharts = ({ transactions, categoryGroups }: TransactionChartsPr
             const monthIdx = monthNames.indexOf(parts[0].toLowerCase().substring(0, 3));
             return new Date(parseInt(parts[1]), monthIdx);
           };
-          return parseMonth(a.month).getTime() - parseMonth(b.month).getTime();
+          return parseMonth(String(a.month)).getTime() - parseMonth(String(b.month)).getTime();
         } catch { return 0; }
       })
       .slice(-6); // Last 6 months

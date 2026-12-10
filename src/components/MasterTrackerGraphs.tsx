@@ -63,7 +63,7 @@ const MasterTrackerGraphs = ({ transactions, budgets, categoryGroups, year, focu
           .reduce((s, t) => s + Math.abs(t.amount), 0);
       });
 
-      data.total = EXPENSE_GROUPS.reduce((s, g) => s + data[g.name], 0);
+      data.total = EXPENSE_GROUPS.reduce((s, g) => s + Number(data[g.name] ?? 0), 0);
       return data;
     });
   }, [transactions, months, catToGroup]);

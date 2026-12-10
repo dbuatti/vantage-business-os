@@ -11,8 +11,8 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { Moon, Sun, LogOut, ShieldCheck } from "lucide-react";
-import { navGroups } from "@/lib/nav-config";
+import { Moon, Sun, LogOut, ShieldCheck, Plus, Settings as SettingsIcon } from "lucide-react";
+import { navGroups, footerNav } from "@/lib/nav-config";
 import { supabase } from "@/lib/supabase";
 
 const CommandPalette = () => {
@@ -50,12 +50,28 @@ const CommandPalette = () => {
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading="Navigation">
           {navGroups.flatMap((group) =>
-            group.items.map((item) => (
-              <CommandItem key={item.url} onSelect={() => runCommand(() => navigate(item.url))}>
+            group.items.flatMap((item) => [
+              <CommandItem key={item.url} value={`${item.title} ${item.description ?? ""}`} onSelect={() => runCommand(() => navigate(item.url))}>
                 <item.icon className="mr-2 h-4 w-4" />
                 <span>{item.title}</span>
-              </CommandItem>
-            ))
+                {item.description && (
+                  <span className="ml-auto truncate text-xs text-muted-foreground">{item.description}</span>
+                )}
+              </CommandItem>,
+              ...(item.children ?? [])
+                .filter((child) => child.url !== item.url)
+                .map((child) => (
+                  <CommandItem
+                    key={`${item.title}-${child.title}`}
+                    value={`${child.title} ${item.title} ${child.description ?? ""}`}
+                    onSelect={() => runCommand(() => navigate(child.url))}
+                  >
+                    <child.icon className="mr-2 ml-4 h-4 w-4 text-muted-foreground" />
+                    <span>{child.title}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">{item.title}</span>
+                  </CommandItem>
+                )),
+            ])
           )}
           <CommandItem onSelect={() => runCommand(() => { navigate("/"); window.scrollTo({ top: 0, behavior: "smooth" }); })}>
             <ShieldCheck className="mr-2 h-4 w-4" />
@@ -67,13 +83,25 @@ const CommandPalette = () => {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Actions">
-          <CommandItem onSelect={() => runCommand(() => navigate("/settings"))}>
-            <span>Settings</span>
+          <CommandItem onSelect={() => runCommand(() => navigate("/finance?new=1"))}>
+            <Plus className="mr-2 h-4 w-4" />
+            <span>Add Transaction</span>
           </CommandItem>
+          {footerNav.map((item) => (
+            <CommandItem key={item.url} value={`${item.title} ${item.description ?? ""}`} onSelect={() => runCommand(() => navigate(item.url))}>
+              <SettingsIcon className="mr-2 h-4 w-4" />
+              <span>{item.title}</span>
+              {item.description && (
+                <span className="ml-auto truncate text-xs text-muted-foreground">{item.description}</span>
+              )}
+            </CommandItem>
+          ))}
           <CommandItem
             onSelect={() => runCommand(() => {
               const root = document.documentElement;
-              root.classList.toggle("dark");
+              const nextDark = !root.classList.contains("dark");
+              root.classList.toggle("dark", nextDark);
+              localStorage.setItem("theme", nextDark ? "dark" : "light");
             })}
           >
             <Sun className="mr-2 h-4 w-4 dark:hidden" />

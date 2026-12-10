@@ -130,7 +130,7 @@ const AssetsPane = ({ clientId, refreshKey }: AssetsPaneProps) => {
                   <Trash2 className="w-3 h-3" />
                 </Button>
               </div>
-              <p className="text-sm mt-1 font-medium">{asset.details?.value}</p>
+              <p className="text-sm mt-1 font-medium">{String(asset.details?.value ?? '')}</p>
             </div>
           ))
         )}

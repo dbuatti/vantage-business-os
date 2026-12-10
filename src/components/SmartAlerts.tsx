@@ -32,25 +32,24 @@ interface Alert {
 }
 
 interface InvoiceLike {
-  status: string;
-  due_date: string;
-  total_amount: number;
+  status?: string | null;
+  due_date?: string | null;
+  total_amount?: number | null;
 }
 
 interface SmartAlertsProps {
   transactions: Array<{ amount: number; is_work: boolean; notes?: string; category_1: string; description: string }>;
   invoices: InvoiceLike[];
-  clients: Array<Record<string, unknown>>;
 }
 
-const SmartAlerts = ({ transactions, invoices, clients }: SmartAlertsProps) => {
+const SmartAlerts = ({ transactions, invoices }: SmartAlertsProps) => {
   const alerts = useMemo(() => {
     const list: Alert[] = [];
 
     // 1. Overdue Invoices Alert
-    const overdue = invoices.filter(inv => inv.status === 'Overdue' || (inv.status === 'Sent' && new Date(inv.due_date) < new Date()));
+    const overdue = invoices.filter(inv => inv.status === 'Overdue' || (inv.status === 'Sent' && inv.due_date && new Date(inv.due_date) < new Date()));
     if (overdue.length > 0) {
-      const totalOverdue = overdue.reduce((s, inv) => s + inv.total_amount, 0);
+      const totalOverdue = overdue.reduce((s, inv) => s + (inv.total_amount || 0), 0);
       list.push({
         id: 'overdue-invoices',
         title: `${overdue.length} Overdue Invoices`,

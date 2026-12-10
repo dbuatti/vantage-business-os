@@ -68,7 +68,24 @@ import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/utils/format';
 import { computeExpenseBreakdown } from '@/utils/expenses';
 import { showError } from '@/utils/toast';
-import { Transaction } from '@/types/finance';
+interface GlanceTransaction {
+  id: string;
+  transaction_date: string;
+  amount: number;
+  category_1: string;
+  category_2: string;
+  description: string;
+  notes: string;
+}
+
+interface GlanceListItem {
+  id?: string;
+  description: string;
+  amount: number;
+  category_1: string;
+  transaction_date?: string;
+  date?: string;
+}
 import {
   BarChart,
   Bar,
@@ -97,7 +114,7 @@ const TimeGlance = () => {
   const { selectedYear } = useSettings();
   const [view, setView] = useState<'day' | 'week' | 'month' | 'year'>('week');
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactions, setTransactions] = useState<GlanceTransaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortField, setSortField] = useState<'date' | 'amount' | 'description'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -130,7 +147,7 @@ const TimeGlance = () => {
     try {
       const { data, error } = await supabase
         .from('finance_transactions')
-        .select('id, transaction_date, amount, category_1, description, notes')
+        .select('id, transaction_date, amount, category_1, category_2, description, notes')
         .gte('transaction_date', format(dateRange.start, 'yyyy-MM-dd'))
         .lte('transaction_date', format(dateRange.end, 'yyyy-MM-dd'))
         .neq('category_1', 'Account')
@@ -274,7 +291,7 @@ const TimeGlance = () => {
     return format(currentDate, 'yyyy');
   };
 
-  const renderTransactionList = (items: Transaction[]) => (
+  const renderTransactionList = (items: GlanceListItem[]) => (
     <ScrollArea className="max-h-[250px] w-[280px] p-3">
       <div className="space-y-2">
         <p className="text-xs font-semibold text-muted-foreground/60 mb-2">Breakdown ({items.length})</p>
@@ -285,7 +302,7 @@ const TimeGlance = () => {
             <div key={t.id ?? i} className="flex items-start justify-between gap-3 border-b border-muted/50 pb-1.5 last:border-0">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold truncate leading-tight">{t.description}</p>
-                <p className="text-[8px] font-medium text-muted-foreground uppercase tracking-tighter">{t.transaction_date ? format(parseISO(t.transaction_date), 'MMM dd') : ''}</p>
+                <p className="text-[8px] font-medium text-muted-foreground uppercase tracking-tighter">{(t.transaction_date ?? t.date) ? format(parseISO((t.transaction_date ?? t.date) as string), 'MMM dd') : ''}</p>
               </div>
               <p className="text-[10px] font-bold tabular-nums shrink-0">{formatCurrency(Math.abs(t.amount))}</p>
             </div>

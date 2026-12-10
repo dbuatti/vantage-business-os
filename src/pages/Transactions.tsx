@@ -69,20 +69,34 @@ import TransactionPlanningTab from '@/components/TransactionPlanningTab';
 import UndoToast from '@/components/UndoToast';
 import { Transaction } from '@/types/finance';
 import { BusinessStreamSelector } from '@/components/BusinessStreamSelector';
+import type { ParsedTransaction } from '@/components/TransactionImporter';
+
+interface TransactionCategoryGroup {
+  id: string;
+  category_name: string;
+  group_name: string;
+}
+
+interface InvoiceOption {
+  id: string;
+  number: string;
+  client_display_name: string;
+  total_amount: number;
+}
 
 const Transactions = () => {
   const { session, loading: authLoading } = useAuth();
   const { selectedYear } = useSettings();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const VALID_MAIN_TABS = ['transactions', 'analytics', 'planning'] as const;
   const requestedTab = searchParams.get('tab');
   const initialMainTab = VALID_MAIN_TABS.includes(requestedTab as typeof VALID_MAIN_TABS[number])
     ? (requestedTab as typeof VALID_MAIN_TABS[number])
     : 'transactions';
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [categoryGroups, setCategoryGroups] = useState<Record<string, unknown>[]>([]);
-  const [invoices, setInvoices] = useState<Record<string, unknown>[]>([]);
+  const [categoryGroups, setCategoryGroups] = useState<TransactionCategoryGroup[]>([]);
+  const [invoices, setInvoices] = useState<InvoiceOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -93,6 +107,16 @@ const Transactions = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showWizard, setShowWizard] = useState(false);
   const [showManualEntry, setShowManualEntry] = useState(false);
+
+  // Header "Add Transaction" links here with ?new=1 — open the dialog, then clean the URL.
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setShowManualEntry(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('new');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [showBulkCategorize, setShowBulkCategorize] = useState(false);
   const [bulkCategory, setBulkCategory] = useState('');
 
@@ -182,7 +206,7 @@ const Transactions = () => {
     }
   }, [session, authLoading, navigate, selectedYear, fetchTransactions, fetchCategoryGroups, fetchInvoices]);
 
-  const handleImport = async (parsedData: Record<string, unknown>[], newMappings?: Record<string, string>) => {
+  const handleImport = async (parsedData: ParsedTransaction[], newMappings?: Record<string, string>) => {
     if (!session) return { total: 0, imported: 0, duplicates: 0, errors: 1 };
     try {
       // 1. Save new category mappings if provided

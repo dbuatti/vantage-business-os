@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
  * `_autoWork`, `_autoNotes` produced while parsing an import preview) must
  * therefore be stripped before the payload leaves the client.
  */
-export function stripInternalFields<T extends Record<string, unknown>>(row: T): Record<string, unknown> {
+export function stripInternalFields<T extends object>(row: T): Record<string, unknown> {
   return Object.fromEntries(Object.entries(row).filter(([key]) => !key.startsWith('_')));
 }
 
@@ -49,7 +49,7 @@ export async function fetchAllPaginated<T>(options: PaginatedFetchOptions): Prom
     if (error) throw error;
 
     if (data && data.length > 0) {
-      allData = [...allData, ...data];
+      allData = [...allData, ...(data as unknown as T[])];
       if (data.length < pageSize) hasMore = false;
       else from += pageSize;
     } else {
