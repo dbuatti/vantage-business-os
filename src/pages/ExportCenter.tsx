@@ -226,7 +226,7 @@ const ExportCenter = () => {
                   <div>
                     <p className="text-sm font-bold text-profit">{periodLabel}</p>
                     <p className="text-xs text-profit opacity-80">
-                      {format(reportInterval.start, 'MMM dd, yyyy')} — {format(reportInterval.end, 'MMM dd, yyyy')}
+                      {format(reportInterval.start, 'dd MMM yyyy')} — {format(reportInterval.end, 'dd MMM yyyy')}
                     </p>
                   </div>
                 </div>

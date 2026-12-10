@@ -265,7 +265,7 @@ const AccountantReport = () => {
             <div>
               <h1 className="text-4xl font-bold tracking-tight text-primary">Financial Report</h1>
               <p className="text-lg text-muted-foreground mt-1">{reportType === 'fy' ? 'Financial Year' : 'Calendar Year'} Ending {selectedYear}</p>
-              <p className="text-sm text-muted-foreground mt-4">Generated on {format(new Date(), 'MMMM dd, yyyy')}</p>
+              <p className="text-sm text-muted-foreground mt-4">Generated on {format(new Date(), 'd MMMM yyyy')}</p>
             </div>
             <div className="text-right"><p className="font-bold text-xl">{session?.user.email}</p><p className="text-muted-foreground">Business Transaction Summary</p></div>
           </div>
@@ -303,7 +303,7 @@ const AccountantReport = () => {
             </div>
             <div className="flex-1 text-right">
               <p className="text-sm text-muted-foreground">
-                Period: <span className="font-bold text-foreground">{format(reportInterval.start, 'MMM dd, yyyy')}</span> to <span className="font-bold text-foreground">{format(reportInterval.end, 'MMM dd, yyyy')}</span>
+                Period: <span className="font-bold text-foreground">{format(reportInterval.start, 'dd MMM yyyy')}</span> to <span className="font-bold text-foreground">{format(reportInterval.end, 'dd MMM yyyy')}</span>
               </p>
               <p className="text-xs text-muted-foreground mt-1">
                 Found <span className="font-bold">{transactions.length}</span> total transactions in this range.
@@ -357,7 +357,7 @@ const AccountantReport = () => {
                       <div className="min-w-0">
                         <p className="text-sm font-bold truncate">{t.description}</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] font-bold text-warning uppercase">{format(parseISO(t.transaction_date), 'MMM dd')}</span>
+                          <span className="text-[10px] font-bold text-warning uppercase">{format(parseISO(t.transaction_date), 'dd MMM')}</span>
                           {!t.category_1 && <Badge variant="outline" className="text-xs font-semibold text-muted-foreground h-4 px-1.5 rounded-md border-warning-border">Missing Category</Badge>}
                           {!t.notes && Math.abs(t.amount) > 50 && <Badge variant="outline" className="text-xs font-semibold text-muted-foreground h-4 px-1.5 rounded-md border-warning-border">Missing Note</Badge>}
                         </div>
@@ -407,7 +407,7 @@ const AccountantReport = () => {
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-xl">
-                📅 {editingTransaction && format(parseISO(editingTransaction.transaction_date), 'MMMM dd, yyyy')}
+                📅 {editingTransaction && format(parseISO(editingTransaction.transaction_date), 'd MMMM yyyy')}
               </div>
               <div className="space-y-2">
                 <Label>Description</Label>

@@ -195,7 +195,7 @@ const WeeklyLog = () => {
                     <div>
                       <p className="text-sm font-bold">Credit Card Debt</p>
                       <p className="text-xs text-muted-foreground">
-                        {creditEntries.length} entries tracked · Last entry: {format(new Date(latestCredit.date), 'MMM dd')}
+                        {creditEntries.length} entries tracked · Last entry: {format(new Date(latestCredit.date), 'dd MMM')}
                       </p>
                     </div>
                   </div>

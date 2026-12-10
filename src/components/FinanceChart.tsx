@@ -25,7 +25,7 @@ const FinanceChart = ({ entries }: FinanceChartProps) => {
     .slice()
     .reverse()
     .reduce((acc, entry) => {
-      const dateKey = format(new Date(entry.date), 'MMM dd');
+      const dateKey = format(new Date(entry.date), 'dd MMM');
       const existing = acc.find(d => d.date === dateKey);
       
       if (existing) {

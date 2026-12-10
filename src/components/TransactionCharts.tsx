@@ -73,7 +73,7 @@ const TransactionCharts = ({ transactions, categoryGroups }: TransactionChartsPr
     const months: Record<string, { month: string; income: number; expenses: number; net: number }> = {};
     
     transactions.forEach(t => {
-      const monthKey = t.mmm_yyyy || new Date(t.transaction_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      const monthKey = t.mmm_yyyy || new Date(t.transaction_date).toLocaleDateString('en-AU', { month: 'short', year: 'numeric' });
       if (!months[monthKey]) {
         months[monthKey] = { month: monthKey, income: 0, expenses: 0, net: 0 };
       }
@@ -108,7 +108,7 @@ const TransactionCharts = ({ transactions, categoryGroups }: TransactionChartsPr
     const months: Record<string, Record<string, string | number>> = {};
     
     transactions.filter(t => t.amount < 0).forEach(t => {
-      const monthKey = t.mmm_yyyy || new Date(t.transaction_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      const monthKey = t.mmm_yyyy || new Date(t.transaction_date).toLocaleDateString('en-AU', { month: 'short', year: 'numeric' });
       if (!months[monthKey]) {
         months[monthKey] = { month: monthKey };
         EXPENSE_GROUPS.forEach(g => { months[monthKey][g] = 0; });

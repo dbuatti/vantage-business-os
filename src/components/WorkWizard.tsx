@@ -274,7 +274,7 @@ const WorkWizard = ({ transactions, onComplete, open, onOpenChange }: WorkWizard
                           <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-background border text-[11px]">
                             <div className="flex items-center gap-2 min-w-0">
                               <Calendar className="w-3 h-3 text-muted-foreground shrink-0" />
-                              <span className="text-muted-foreground whitespace-nowrap">{format(new Date(t.transaction_date), 'MMM dd, yy')}</span>
+                              <span className="text-muted-foreground whitespace-nowrap">{format(new Date(t.transaction_date), 'dd MMM yy')}</span>
                               <span className="font-medium truncate" title={t.description}>{t.description}</span>
                             </div>
                             <span className={cn(
@@ -296,7 +296,7 @@ const WorkWizard = ({ transactions, onComplete, open, onOpenChange }: WorkWizard
                       {currentGroup.transactions.slice(0, 6).map((t, i) => (
                         <div key={i} className="flex items-center gap-1 px-2 py-1 rounded-md bg-muted/50 text-[10px] font-medium">
                           <Calendar className="w-2.5 h-2.5 opacity-50" />
-                          {format(new Date(t.transaction_date), 'MMM dd, yy')}
+                          {format(new Date(t.transaction_date), 'dd MMM yy')}
                         </div>
                       ))}
                       {currentGroup.transactions.length > 6 && (

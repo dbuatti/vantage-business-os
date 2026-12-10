@@ -285,8 +285,8 @@ const TimeGlance = () => {
   };
 
   const getTitle = () => {
-    if (view === 'day') return format(currentDate, 'EEEE, MMMM dd');
-    if (view === 'week') return `${format(dateRange.start, 'MMM dd')} — ${format(dateRange.end, 'MMM dd, yyyy')}`;
+    if (view === 'day') return format(currentDate, 'EEEE, d MMMM');
+    if (view === 'week') return `${format(dateRange.start, 'dd MMM')} — ${format(dateRange.end, 'dd MMM yyyy')}`;
     if (view === 'month') return format(currentDate, 'MMMM yyyy');
     return format(currentDate, 'yyyy');
   };
@@ -302,7 +302,7 @@ const TimeGlance = () => {
             <div key={t.id ?? i} className="flex items-start justify-between gap-3 border-b border-muted/50 pb-1.5 last:border-0">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold truncate leading-tight">{t.description}</p>
-                <p className="text-[8px] font-medium text-muted-foreground uppercase tracking-tighter">{(t.transaction_date ?? t.date) ? format(parseISO((t.transaction_date ?? t.date) as string), 'MMM dd') : ''}</p>
+                <p className="text-[8px] font-medium text-muted-foreground uppercase tracking-tighter">{(t.transaction_date ?? t.date) ? format(parseISO((t.transaction_date ?? t.date) as string), 'dd MMM') : ''}</p>
               </div>
               <p className="text-[10px] font-bold tabular-nums shrink-0">{formatCurrency(Math.abs(t.amount))}</p>
             </div>
@@ -662,7 +662,7 @@ const TimeGlance = () => {
                           <p className="text-sm font-bold truncate group-hover:text-primary transition-colors">{t.description}</p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className="text-xs font-semibold text-muted-foreground">
-                              {format(parseISO(t.transaction_date), 'MMM dd')}
+                              {format(parseISO(t.transaction_date), 'dd MMM')}
                             </span>
                             <Badge variant="outline" className="text-[8px] h-4 px-1.5 rounded-md font-semibold border-primary/10 bg-primary/5 text-primary">
                               {t.category_1}

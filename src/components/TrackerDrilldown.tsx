@@ -81,7 +81,7 @@ const TrackerDrilldown = ({ open, onOpenChange, category, periodLabel, transacti
                       <div className="flex items-center gap-3 mt-1">
                         <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                           <Calendar className="w-3 h-3" />
-                          {format(new Date(t.transaction_date), 'MMM dd')}
+                          {format(new Date(t.transaction_date), 'dd MMM')}
                         </span>
                         {t.category_2 && (
                           <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">

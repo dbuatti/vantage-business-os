@@ -243,7 +243,7 @@ const TicketDetailPane = ({ ticketId, onBack }: TicketDetailPaneProps) => {
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground italic">
-                  Last analyzed {format(new Date(aiAnalysis.updated_at), "MMM dd, h:mm a")}
+                  Last analyzed {format(new Date(aiAnalysis.updated_at), "dd MMM, h:mm a")}
                 </p>
               </CardContent>
             </Card>
@@ -290,7 +290,7 @@ const TicketDetailPane = ({ ticketId, onBack }: TicketDetailPaneProps) => {
                       )}
                     </div>
                     <span className="text-[10px] text-muted-foreground">
-                      {format(new Date(comment.created_at), "MMM dd, h:mm a")}
+                      {format(new Date(comment.created_at), "dd MMM, h:mm a")}
                     </span>
                   </div>
                   <p className="text-sm">{comment.content}</p>

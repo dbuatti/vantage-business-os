@@ -205,8 +205,8 @@ const MasterTrackerMatrix = ({
           percent,
           txns: intervalTxns,
           label: view === 'monthly' ? format(interval, 'MMMM') : 
-                 view === 'daily' ? format(interval, 'MMM dd') : 
-                 view === 'weekly' ? `Week of ${format(interval, 'MMM dd')}` :
+                 view === 'daily' ? format(interval, 'dd MMM') : 
+                 view === 'weekly' ? `Week of ${format(interval, 'dd MMM')}` :
                  `Year ${year}`
         };
       });
@@ -395,8 +395,8 @@ const MasterTrackerMatrix = ({
                     isHighlighted && "bg-primary/10 text-primary"
                   )}>
                     {view === 'monthly' ? format(interval, 'MMMM') : 
-                     view === 'daily' ? format(interval, 'MMM dd') : 
-                     view === 'weekly' ? `Week of ${format(interval, 'MMM dd')}` :
+                     view === 'daily' ? format(interval, 'dd MMM') : 
+                     view === 'weekly' ? `Week of ${format(interval, 'dd MMM')}` :
                      `Year ${year}`}
                   </TableHead>
                 );

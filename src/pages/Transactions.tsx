@@ -778,7 +778,7 @@ const Transactions = () => {
             <DialogHeader><DialogTitle>Edit Transaction</DialogTitle></DialogHeader>
             <div className="space-y-4 py-4">
               <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-xl">
-                📅 {editingTransaction && formatDate(editingTransaction.transaction_date, 'MMMM dd, yyyy')}
+                📅 {editingTransaction && formatDate(editingTransaction.transaction_date, 'd MMMM yyyy')}
               </div>
               <div className="space-y-2">
                 <Label>Description</Label>

@@ -37,7 +37,7 @@ describe('formatCurrency', () => {
 
 describe('formatDate', () => {
   it('formats a valid ISO date string', () => {
-    expect(formatDate('2024-01-15')).toBe('Jan 15, 2024');
+    expect(formatDate('2024-01-15')).toBe('15 Jan 2024');
   });
 
   it('returns placeholder for empty string', () => {

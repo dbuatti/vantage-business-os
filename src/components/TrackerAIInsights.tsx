@@ -61,7 +61,7 @@ const TrackerAIInsights = ({ transactions, categoryGroups, budgets, year, focusM
     : transactions;
 
   const periodLabel = focusMonth
-    ? `${focusMonth.toLocaleString('en-US', { month: 'long' })} ${focusMonth.getFullYear()}`
+    ? `${focusMonth.toLocaleString('en-AU', { month: 'long' })} ${focusMonth.getFullYear()}`
     : year.toString();
 
   const buildLocalInsights = (): InsightsData => {

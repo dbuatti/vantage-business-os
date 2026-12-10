@@ -184,11 +184,11 @@ const InvoiceDetailPane = ({ invoiceId, onBack }: InvoiceDetailPaneProps) => {
               <div className="grid grid-cols-2 sm:block gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground uppercase font-bold">Date Issued</p>
-                  <p className="font-medium">{format(new Date(invoice.invoice_date), "MMM dd, yyyy")}</p>
+                  <p className="font-medium">{format(new Date(invoice.invoice_date), "dd MMM yyyy")}</p>
                 </div>
                 <div className="mt-2">
                   <p className="text-xs text-muted-foreground uppercase font-bold">Due Date</p>
-                  <p className="font-medium">{format(new Date(invoice.due_date), "MMM dd, yyyy")}</p>
+                  <p className="font-medium">{format(new Date(invoice.due_date), "dd MMM yyyy")}</p>
                 </div>
               </div>
             </div>

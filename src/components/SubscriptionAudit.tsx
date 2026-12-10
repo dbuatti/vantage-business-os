@@ -114,7 +114,7 @@ const SubscriptionAudit = ({ transactions }: SubscriptionAuditProps) => {
                       {sub.frequency}
                     </Badge>
                     <span className="text-[10px] text-muted-foreground font-medium">
-                      Last: {new Date(sub.lastDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      Last: {new Date(sub.lastDate).toLocaleDateString('en-AU', { month: 'short', day: 'numeric' })}
                     </span>
                   </div>
                 </div>

@@ -486,7 +486,7 @@ const Index = () => {
                           )}>
                             {formatCurrency(t.amount)}
                           </span>
-                          <p className="text-[9px] text-muted-foreground font-bold">{format(new Date(t.transaction_date), 'MMM dd')}</p>
+                          <p className="text-[9px] text-muted-foreground font-bold">{format(new Date(t.transaction_date), 'dd MMM')}</p>
                         </div>
                       </Link>
                     ))}

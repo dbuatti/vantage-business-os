@@ -149,7 +149,7 @@ const InvoicesPane = ({
       return;
     }
     const subject = `Reminder: Invoice ${invoice.number} is ${invoice.status === "Overdue" ? "Overdue" : "Due Soon"}`;
-    const body = `Hi ${clientDisplayName},\n\nThis is a friendly reminder that invoice ${invoice.number} for ${formatCurrency(invoice.total_amount)} is ${invoice.status === "Overdue" ? "now overdue" : "due on " + format(new Date(invoice.due_date), "MMM dd")}.\n\nPlease let us know if you have any questions.\n\nBest regards,\n${session?.user.email?.split("@")[0]}`;
+    const body = `Hi ${clientDisplayName},\n\nThis is a friendly reminder that invoice ${invoice.number} for ${formatCurrency(invoice.total_amount)} is ${invoice.status === "Overdue" ? "now overdue" : "due on " + format(new Date(invoice.due_date), "dd MMM")}.\n\nPlease let us know if you have any questions.\n\nBest regards,\n${session?.user.email?.split("@")[0]}`;
     window.location.href = `mailto:${clientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     showSuccess("Reminder email template opened");
   };
@@ -271,11 +271,11 @@ const InvoicesPane = ({
                       <TableCell>
                         <p className="font-bold">{invoice.number}</p>
                         <p className="text-xs font-semibold text-muted-foreground">
-                          Due {format(new Date(invoice.due_date), "MMM dd")}
+                          Due {format(new Date(invoice.due_date), "dd MMM")}
                         </p>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {format(new Date(invoice.invoice_date), "MMM dd, yyyy")}
+                        {format(new Date(invoice.invoice_date), "dd MMM yyyy")}
                       </TableCell>
                       <TableCell>{getStatusBadge(invoice.status)}</TableCell>
                       <TableCell className="text-right font-black">

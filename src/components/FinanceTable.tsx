@@ -145,7 +145,7 @@ const FinanceTable = ({ entries, onDeleteEntry, onUpdateEntry }: FinanceTablePro
                     className="hover:bg-muted/30 transition-colors group"
                   >
                     <TableCell className="font-medium">
-                      {format(new Date(entry.date), 'MMM dd, yyyy')}
+                      {format(new Date(entry.date), 'dd MMM yyyy')}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
                       {entry.creditWas !== undefined ? formatCurrency(entry.creditWas) : "—"}
@@ -202,7 +202,7 @@ const FinanceTable = ({ entries, onDeleteEntry, onUpdateEntry }: FinanceTablePro
                             <AlertDialogHeader>
                               <AlertDialogTitle>Delete Entry</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This will permanently delete this {entry.account} entry from {format(new Date(entry.date), 'MMM dd, yyyy')}.
+                                This will permanently delete this {entry.account} entry from {format(new Date(entry.date), 'dd MMM yyyy')}.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
@@ -249,7 +249,7 @@ const FinanceTable = ({ entries, onDeleteEntry, onUpdateEntry }: FinanceTablePro
                     >
                       {entry.account}
                     </Badge>
-                    <span className="text-sm text-muted-foreground">{format(new Date(entry.date), 'MMM dd, yyyy')}</span>
+                    <span className="text-sm text-muted-foreground">{format(new Date(entry.date), 'dd MMM yyyy')}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button 
@@ -324,7 +324,7 @@ const FinanceTable = ({ entries, onDeleteEntry, onUpdateEntry }: FinanceTablePro
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="text-sm text-muted-foreground bg-muted px-3 py-2 rounded-xl">
-              📅 {editingEntry && format(new Date(editingEntry.date), 'MMMM dd, yyyy')}
+              📅 {editingEntry && format(new Date(editingEntry.date), 'd MMMM yyyy')}
             </div>
             {editingEntry?.account === 'Credit' && (
               <div className="space-y-2">

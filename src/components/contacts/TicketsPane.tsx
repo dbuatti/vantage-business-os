@@ -211,7 +211,7 @@ const TicketsPane = ({ clientId, onTicketSelect }: TicketsPaneProps) => {
                       <TableCell>{getPriorityBadge(ticket.priority)}</TableCell>
                       <TableCell>{getStatusBadge(ticket.status)}</TableCell>
                       <TableCell className="text-right text-xs text-muted-foreground">
-                        {format(new Date(ticket.created_at), "MMM dd, yyyy")}
+                        {format(new Date(ticket.created_at), "dd MMM yyyy")}
                       </TableCell>
                       <TableCell>
                         <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />

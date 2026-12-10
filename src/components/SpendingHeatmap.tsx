@@ -60,7 +60,7 @@ const SpendingHeatmap = ({ transactions }: SpendingHeatmapProps) => {
         if (current.getDay() === 0 && current.getMonth() !== lastMonth) {
           monthLabels.push({
             week: weekIndex,
-            label: current.toLocaleDateString('en-US', { month: 'short' })
+            label: current.toLocaleDateString('en-AU', { month: 'short' })
           });
           lastMonth = current.getMonth();
         }

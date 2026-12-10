@@ -134,10 +134,10 @@ const TransactionFiltersComponent = ({
                 {filters.dateRange.from ? (
                   filters.dateRange.to ? (
                     <>
-                      {format(filters.dateRange.from, "MMM dd")} - {format(filters.dateRange.to, "MMM dd")}
+                      {format(filters.dateRange.from, "dd MMM")} - {format(filters.dateRange.to, "dd MMM")}
                     </>
                   ) : (
-                    format(filters.dateRange.from, "MMM dd, yyyy")
+                    format(filters.dateRange.from, "dd MMM yyyy")
                   )
                 ) : (
                   <span>Date Range</span>

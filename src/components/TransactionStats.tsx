@@ -60,7 +60,7 @@ const TransactionStats = ({ transactions }: TransactionStatsProps) => {
     // Most active day
     const dayCounts: Record<string, number> = {};
     transactions.forEach(t => {
-      const day = new Date(t.transaction_date).toLocaleDateString('en-US', { weekday: 'long' });
+      const day = new Date(t.transaction_date).toLocaleDateString('en-AU', { weekday: 'long' });
       dayCounts[day] = (dayCounts[day] || 0) + 1;
     });
     const mostActiveDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0];
@@ -68,7 +68,7 @@ const TransactionStats = ({ transactions }: TransactionStatsProps) => {
     // Most expensive month
     const monthTotals: Record<string, number> = {};
     expenses.forEach(t => {
-      const month = t.mmm_yyyy || new Date(t.transaction_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      const month = t.mmm_yyyy || new Date(t.transaction_date).toLocaleDateString('en-AU', { month: 'short', year: 'numeric' });
       monthTotals[month] = (monthTotals[month] || 0) + Math.abs(t.amount);
     });
     const mostExpensiveMonth = Object.entries(monthTotals).sort((a, b) => b[1] - a[1])[0];
@@ -227,7 +227,7 @@ const TransactionStats = ({ transactions }: TransactionStatsProps) => {
                   {stats.largestExpense.description}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(stats.largestExpense.transaction_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  {new Date(stats.largestExpense.transaction_date).toLocaleDateString('en-AU', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
             )}
@@ -246,7 +246,7 @@ const TransactionStats = ({ transactions }: TransactionStatsProps) => {
                   {stats.largestIncome.description}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(stats.largestIncome.transaction_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  {new Date(stats.largestIncome.transaction_date).toLocaleDateString('en-AU', { month: 'short', day: 'numeric', year: 'numeric' })}
                 </p>
               </div>
             )}

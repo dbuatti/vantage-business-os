@@ -16,7 +16,7 @@ export const formatCurrency = (amount: number, includeSign = false) => {
 /**
  * Formats a date string into a readable format.
  */
-export const formatDate = (dateStr: string, formatStr = 'MMM dd, yyyy') => {
+export const formatDate = (dateStr: string, formatStr = 'dd MMM yyyy') => {
   if (!dateStr) return '—';
   try {
     return format(parseISO(dateStr), formatStr);

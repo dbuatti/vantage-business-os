@@ -120,8 +120,8 @@ const ExpenseStory = () => {
   };
 
   const getTitle = () => {
-    if (view === 'day') return format(currentDate, 'EEEE, MMMM dd');
-    if (view === 'week') return `${format(dateRange.start, 'MMM dd')} — ${format(dateRange.end, 'MMM dd, yyyy')}`;
+    if (view === 'day') return format(currentDate, 'EEEE, d MMMM');
+    if (view === 'week') return `${format(dateRange.start, 'dd MMM')} — ${format(dateRange.end, 'dd MMM yyyy')}`;
     return format(currentDate, 'MMMM yyyy');
   };
 
@@ -224,7 +224,7 @@ const ExpenseStory = () => {
                 <CardContent className="p-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm font-bold truncate">{t.description}</p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{format(parseISO(t.date), 'MMM dd')}</p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{format(parseISO(t.date), 'dd MMM')}</p>
                   </div>
                   <p className="text-lg font-black text-danger tabular-nums">{formatCurrency(Math.abs(t.amount))}</p>
                 </CardContent>
@@ -250,7 +250,7 @@ const ExpenseStory = () => {
                 <CardContent className="p-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm font-bold truncate">{t.description}</p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{format(parseISO(t.date), 'MMM dd')}</p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{format(parseISO(t.date), 'dd MMM')}</p>
                   </div>
                   <p className="text-lg font-black text-primary tabular-nums">{formatCurrency(Math.abs(t.amount))}</p>
                 </CardContent>
@@ -276,7 +276,7 @@ const ExpenseStory = () => {
                 <CardContent className="p-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm font-bold truncate">{t.description}</p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{format(parseISO(t.date), 'MMM dd')}</p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{format(parseISO(t.date), 'dd MMM')}</p>
                   </div>
                   <p className="text-lg font-black text-warning tabular-nums">{formatCurrency(Math.abs(t.amount))}</p>
                 </CardContent>

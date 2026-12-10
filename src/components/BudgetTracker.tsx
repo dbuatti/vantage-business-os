@@ -58,13 +58,13 @@ const BudgetTracker = ({ transactions }: BudgetTrackerProps) => {
 
   const currentMonthSpending = useMemo(() => {
     const now = new Date();
-    const currentMonth = `${now.toLocaleDateString('en-US', { month: 'short' })} ${now.getFullYear()}`;
+    const currentMonth = `${now.toLocaleDateString('en-AU', { month: 'short' })} ${now.getFullYear()}`;
     
     const spending: Record<string, number> = {};
     transactions
       .filter(t => {
         const tDate = new Date(t.transaction_date);
-        const tMonth = `${tDate.toLocaleDateString('en-US', { month: 'short' })} ${tDate.getFullYear()}`;
+        const tMonth = `${tDate.toLocaleDateString('en-AU', { month: 'short' })} ${tDate.getFullYear()}`;
         return tMonth === currentMonth && t.amount < 0;
       })
       .forEach(t => {

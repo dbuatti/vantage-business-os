@@ -196,7 +196,7 @@ const QuickNotesModal = ({ open, onOpenChange, transactions, onSuccess }: QuickN
               return (
                 <div key={t.id} className="group grid grid-cols-1 md:grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-card border hover:border-primary/30 transition-all shadow-sm">
                   <div className="md:col-span-2">
-                    <p className="text-xs font-semibold text-muted-foreground">{format(new Date(t.transaction_date), 'MMM dd, yyyy')}</p>
+                    <p className="text-xs font-semibold text-muted-foreground">{format(new Date(t.transaction_date), 'dd MMM yyyy')}</p>
                     <Badge variant="outline" className="mt-1 text-xs font-semibold text-muted-foreground">{t.category_1}</Badge>
                   </div>
                   

@@ -119,7 +119,7 @@ const TransactionTable = ({
                     {expandedId === t.id ? <ChevronDown className="w-4 h-4 text-primary" /> : <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-primary transition-colors" />}
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-sm font-medium">
-                    {format(new Date(t.transaction_date), 'MMM dd, yyyy')}
+                    {format(new Date(t.transaction_date), 'dd MMM yyyy')}
                   </TableCell>
                   <TableCell className="max-w-[250px]">
                     <div className="truncate font-bold text-sm group-hover:text-primary transition-colors" title={t.description}>{t.description}</div>
@@ -178,7 +178,7 @@ const TransactionTable = ({
                         <div className="space-y-4">
                           <div className="space-y-1">
                             <p className="text-xs font-semibold text-muted-foreground">Full Transaction Date</p>
-                            <p className="font-bold text-sm">{format(new Date(t.transaction_date), 'EEEE, MMMM dd, yyyy')}</p>
+                            <p className="font-bold text-sm">{format(new Date(t.transaction_date), 'EEEE, d MMMM yyyy')}</p>
                           </div>
                           <div className="space-y-1">
                             <p className="text-xs font-semibold text-muted-foreground">Account Source</p>
@@ -267,7 +267,7 @@ const TransactionTable = ({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-muted-foreground">
-                    {format(new Date(t.transaction_date), 'MMM dd, yyyy')}
+                    {format(new Date(t.transaction_date), 'dd MMM yyyy')}
                   </p>
                   <p className="font-bold text-sm truncate mt-0.5">{t.description}</p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
